@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+  <title>Itonami Studio</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <noscript>Itonami Studio needs JavaScript. JavaScript を有効にしてください。</noscript>
+  <header id="mast"></header>
+  <main id="desk">
+    <section id="stage">
+      <div id="director"></div>
+      <div id="scenes">
+        <figure id="a"><canvas></canvas><figcaption></figcaption></figure>
+        <figure id="b"><canvas></canvas><figcaption></figcaption></figure>
+        <div id="scene-tools"></div>
+        <div id="hint" hidden></div>
+      </div>
+      <div id="duet" hidden></div>
+      <div id="transport"></div>
+    </section>
+    <aside id="inspector">
+      <div id="tabs"></div>
+      <div id="picker"></div>
+      <div id="detail"></div>
+    </aside>
+  </main>
+  <dialog id="sheet"></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script id="bundle" type="application/json">@@BUNDLE@@</script>
+  <script>@@RUNTIME@@</script>
+  <script>@@SCENE@@</script>
+  <script>@@SOUND@@</script>
+  <script>@@EDITOR@@</script>
+</body>
+</html>

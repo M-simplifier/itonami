@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "title": "Bellwater",
+  "period": 120,
+  "facts": {"seats": 1, "lantern": 0, "flour": 0, "wick": 0},
+  "places": [
+    {"id": "mill", "name": "Watermill", "x": 21, "y": 30, "kind": "mill"},
+    {"id": "bell", "name": "Bell Post", "x": 34, "y": 34, "kind": "bell"},
+    {"id": "pier", "name": "Mill Quay", "x": 32, "y": 45, "kind": "pier"},
+    {"id": "landing", "name": "East Landing", "x": 68, "y": 45, "kind": "landing"},
+    {"id": "bakery", "name": "Window Bakery", "x": 75, "y": 31, "kind": "bakery"},
+    {"id": "house", "name": "Tess's House", "x": 88, "y": 39, "kind": "house"},
+    {"id": "market", "name": "Wick Market", "x": 11, "y": 42, "kind": "market"},
+    {"id": "bridge", "name": "Stone Bridge", "x": 51, "y": 31, "kind": "bridge"}
+  ],
+  "ties": [
+    {"from": "ivo", "to": "mara", "kind": "friend", "value": 2},
+    {"from": "mara", "to": "ivo", "kind": "friend", "value": 2},
+    {"from": "tess", "to": "ivo", "kind": "friend", "value": 1}
+  ],
+  "residents": [
+    {
+      "id": "mara",
+      "name": "Mara",
+      "at": "mill",
+      "look": "hare",
+      "color": "#EB9A66",
+      "rules": [
+        {"id": "pack-flour", "from": "mill", "at": 6, "duration": 4},
+        {"id": "carry-flour", "from": "mill", "to": "bell", "at": 14, "duration": 12},
+        {"id": "ring-bell", "from": "bell", "at": 26, "until": 43,
+          "effects": [{"scope": "say", "key": "bell", "set": 1, "radius": 37}]
+        },
+        {"id": "walk-to-quay", "from": "bell", "to": "pier", "at": 27, "until": 43, "duration": 5},
+        {"id": "cross-ferry", "from": "pier", "to": "landing", "at": 32, "until": 48, "duration": 12, "priority": 30,
+          "require": [{"key": "seats", "op": ">", "value": 0}],
+          "effects": [{"scope": "world", "key": "seats", "add": -1}]
+        },
+        {"id": "back-to-bell", "from": "pier", "to": "bell", "at": 33, "until": 54, "duration": 6},
+        {"id": "take-bridge", "from": "bell", "to": "bridge", "at": 48, "until": 65, "duration": 6},
+        {"id": "leave-bridge", "from": "bridge", "to": "bakery", "at": 59, "until": 73, "duration": 10},
+        {"id": "from-landing", "from": "landing", "to": "bakery", "at": 45, "until": 58, "duration": 8},
+        {"id": "deliver-flour", "from": "bakery", "at": 53, "until": 80,
+          "effects": [{"scope": "world", "key": "flour", "set": 1},{"scope": "self", "key": "deliveries", "add": 1},{"scope": "tie", "key": "friend", "add": 1, "target": "ivo"}]
+        },
+        {"id": "home-by-bridge", "from": "bakery", "to": "bridge", "at": 84, "duration": 12},
+        {"id": "home-by-bell", "from": "bridge", "to": "bell", "at": 96, "duration": 9},
+        {"id": "back-to-mill", "from": "bell", "to": "mill", "at": 105, "duration": 8}
+      ]
+    },
+    {
+      "id": "ivo",
+      "name": "Ivo",
+      "at": "bakery",
+      "look": "cat",
+      "color": "#F9CA76",
+      "rules": [
+        {"id": "listen-at-landing", "from": "bakery", "to": "landing", "at": 12, "duration": 10},
+        {"id": "answer-bell", "from": "landing", "at": 23, "until": 29, "duration": 2,
+          "when": [{"key": "bell", "op": ">", "value": 0},{"key": "friend", "op": ">", "value": 0, "target": "mara"}],
+          "effects": [{"scope": "say", "key": "answer", "set": 1, "radius": 37}]
+        },
+        {"id": "go-back-alone", "from": "landing", "to": "bakery", "at": 29, "until": 30, "duration": 7,
+          "when": [{"key": "bell", "op": "==", "value": 0}]
+        },
+        {"id": "bring-the-greeting", "from": "landing", "to": "bakery", "at": 30, "duration": 8},
+        {"id": "light-window", "from": "bakery", "at": 38, "until": 55, "duration": 3,
+          "when": [{"key": "bell", "op": ">", "value": 0}],
+          "effects": [{"scope": "world", "key": "lantern", "set": 1}]
+        },
+        {"id": "light-late", "from": "bakery", "at": 60, "until": 80, "duration": 3,
+          "when": [{"key": "bell", "op": "==", "value": 0}],
+          "require": [{"key": "wick", "op": ">", "value": 0}],
+          "effects": [{"scope": "world", "key": "lantern", "set": 1}]
+        },
+        {"id": "close-bakery", "from": "bakery", "at": 90,
+          "effects": [{"scope": "world", "key": "lantern", "set": 0},{"scope": "world", "key": "flour", "set": 0},{"scope": "world", "key": "wick", "set": 0},{"scope": "self", "key": "bell", "set": 0}]
+        }
+      ]
+    },
+    {
+      "id": "tess",
+      "name": "Tess",
+      "at": "house",
+      "look": "fox",
+      "color": "#ED937E",
+      "rules": [
+        {"id": "watch-window", "from": "house", "at": 41, "until": 42,
+          "require": [{"key": "lantern", "op": ">", "value": 0}],
+          "effects": [{"scope": "self", "key": "saw_lamp", "set": 1}]
+        },
+        {"id": "bring-supper", "from": "house", "to": "bakery", "at": 42, "until": 62, "duration": 10,
+          "when": [{"key": "saw_lamp", "op": ">", "value": 0}]
+        },
+        {"id": "watch-again", "from": "house", "at": 64, "until": 65,
+          "require": [{"key": "lantern", "op": ">", "value": 0}],
+          "effects": [{"scope": "self", "key": "saw_lamp", "set": 1}]
+        },
+        {"id": "bring-late-supper", "from": "house", "to": "bakery", "at": 65, "until": 77, "duration": 10,
+          "when": [{"key": "saw_lamp", "op": ">", "value": 0}]
+        },
+        {"id": "share-supper", "from": "bakery", "at": 55, "until": 81, "duration": 5,
+          "require": [{"key": "flour", "op": ">", "value": 0}],
+          "effects": [{"scope": "self", "key": "shared_suppers", "add": 1},{"scope": "tie", "key": "friend", "add": 1, "target": "ivo"}]
+        },
+        {"id": "carry-tin-home", "from": "bakery", "to": "house", "at": 82, "duration": 15,
+          "effects": [{"scope": "self", "key": "saw_lamp", "set": 0}]
+        }
+      ]
+    },
+    {
+      "id": "oren",
+      "name": "Oren",
+      "at": "pier",
+      "look": "owl",
+      "color": "#97C9DD",
+      "rules": [
+        {"id": "ready-ferry", "from": "pier", "at": 28, "duration": 3},
+        {"id": "cross-ferry", "verb": "row-to-landing", "from": "pier", "to": "landing", "at": 32, "duration": 12},
+        {"id": "return-ferry", "verb": "row-to-quay", "from": "landing", "to": "pier", "at": 70, "duration": 12},
+        {"id": "moor-ferry", "from": "pier", "at": 84,
+          "require": [{"key": "seats", "op": "==", "value": 0}],
+          "effects": [{"scope": "world", "key": "seats", "set": 1}]
+        }
+      ]
+    },
+    {
+      "id": "niko",
+      "name": "Niko",
+      "at": "market",
+      "look": "bear",
+      "color": "#B4CC7B",
+      "rules": [
+        {"id": "carry-wick", "from": "market", "to": "pier", "at": 27, "duration": 5},
+        {"id": "cross-ferry", "from": "pier", "to": "landing", "at": 32, "until": 48, "duration": 12, "priority": 20,
+          "require": [{"key": "seats", "op": ">", "value": 0}],
+          "effects": [{"scope": "world", "key": "seats", "add": -1}]
+        },
+        {"id": "walk-wick-home", "from": "pier", "to": "market", "at": 36, "until": 49, "duration": 7},
+        {"id": "bring-wick-east", "from": "landing", "to": "bakery", "at": 46, "until": 58, "duration": 7},
+        {"id": "leave-wick", "from": "bakery", "at": 53, "until": 60,
+          "effects": [{"scope": "world", "key": "wick", "set": 1},{"scope": "tie", "key": "friend", "add": 1, "target": "ivo"}]
+        },
+        {"id": "start-wick-home", "from": "bakery", "to": "landing", "at": 62, "duration": 8},
+        {"id": "return-ferry", "verb": "ride-to-quay", "from": "landing", "to": "pier", "at": 70, "duration": 12},
+        {"id": "back-to-market", "from": "pier", "to": "market", "at": 84, "duration": 9}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "resident": "ivo",
+  "cue": "answer-bell",
+  "model": "lantern.glb",
+  "animation": 0,
+  "tint": "#FFC286",
+  "body": [0, 20, 0],
+  "bones": [{ "node": 1, "rotate": [15, 0, 10] }],
+  "voice": { "file": "ferry-answer.wav", "start": 0.25, "gain": 0.82 }
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 120" width="1600" height="120" fill="none">
+  <defs>
+    <path id="spark" d="M0-8Q1-1 6 0 1 1 0 8-1 1-6 0-1-1 0-8Z"/>
+    <g id="reeds" fill="currentColor">
+      <path d="M0 109q-4-24-27-37 12 4 18 8-9-25-25-46Q-6 57 1 83 2 48 8 31 5 64 10 88q6-30 27-44a146 146 0 0 0-15 42q10-10 35-14-19 6-32 29Z"/>
+      <path d="M15 102Q16 42 35 24 19 49 18 100Zm-9-2Q7 48-6 27 5 42 10 100Z"/>
+      <ellipse cx="39" cy="20" rx="3.4" ry="10" transform="rotate(42 39 20)"/>
+      <ellipse cx="-10" cy="20" rx="3" ry="11" transform="rotate(-26 -10 20)"/>
+    </g>
+  </defs>
+  <path fill="#173f43" d="M0 42c182-30 392 32 553 41 176 9 286-5 473-12s375 22 574-34v83H0Z"/>
+  <path fill="#2b5455" d="M0 28c177 37 349 80 528 74 171-5 310-43 531-19 181 20 352 11 541-51v88H0Z"/>
+  <g stroke="#47726f" stroke-width="1.5">
+    <path d="M0 43q303 75 596 60t578-29 426-47M0 53q278 60 579 46t571-20 450-44"/>
+    <path d="M100 62c332-17 382 52 797 24s456-7 692-36M116 50c369-1 411 72 786 39s494 8 666-48"/>
+  </g>
+  <g color="#335e5a">
+    <use href="#reeds" transform="translate(18 -12) scale(1.05)"/>
+    <use href="#reeds" transform="translate(108 18) scale(-.64 .64)"/>
+    <use href="#reeds" transform="translate(1555 -4) scale(-.96 .96)"/>
+    <use href="#reeds" transform="translate(1490 29) scale(.6)"/>
+  </g>
+  <g fill="#ecae69">
+    <use href="#spark" x="567" y="75"/>
+    <use href="#spark" transform="translate(591 62) scale(.45)"/>
+    <use href="#spark" transform="translate(837 54) scale(.6)"/>
+    <use href="#spark" transform="translate(1020 73) scale(.7)"/>
+    <use href="#spark" transform="translate(1284 63) scale(.5)"/>
+    <use href="#spark" transform="translate(300 49) scale(.6)"/>
+  </g>
+  <g fill="#f7f1e3">
+    <path d="M0 75c227 5 237 31 502 31 277 0 383-25 640-13 163 8 302 10 458-19v46H0Z"/>
+    <path d="M698 86q107-7 151-4-71 1-151 4ZM474 93q65 0 97 3-62 0-97-3Zm707-4q71-4 122-1-49-1-122 1Z"/>
+  </g>
+</svg>

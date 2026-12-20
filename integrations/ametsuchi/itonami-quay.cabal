@@ -1,0 +1,12 @@
+cabal-version: 3.0
+name: itonami-quay
+version: 0.1.0.0
+build-type: Simple
+license: MIT
+synopsis: Listen across a moving obstacle
+
+executable itonami-quay
+  main-is: Quay.hs
+  default-language: GHC2021
+  ghc-options: -Wall -Wcompat
+  build-depends: base >=4.18 && <4.23, ametsuchi ==0.2.0.0, itonami ==0.1.0.0
