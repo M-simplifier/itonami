@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Character Studio · Itonami</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme:light; --ink:#213e41; --mid:#50615e; --muted:#657270; --paper:#fbf8ef; --line:#d8d7c9; --oak:#9a4426; --gold:#ffcf8e; --teal:#266565; --gap:clamp(14px,2vw,32px); font:14px/1.4 "Segoe UI",system-ui,"Yu Gothic UI",sans-serif; color:var(--ink) }
+* { box-sizing:border-box }
+body { margin:0; background:linear-gradient(145deg,#faf7ee,#efe9db); min-height:100vh }
+h1,h2,p { margin:0 }
+h1,.name,dialog h2 { font:500 clamp(20px,2.1vw,30px)/1.2 Georgia,"Yu Mincho",serif; letter-spacing:-.02em }
+h2 { font-size:15px; font-weight:650; display:flex; align-items:center; gap:8px }
+header,nav,.row,.actions,.brand,button,.strip,.id,.brandline { display:flex; align-items:center; gap:9px }
+header,nav,main { max-width:1610px; margin:auto }
+header { padding:0 var(--gap); min-height:clamp(68px,9vh,90px); justify-content:space-between }
+header::after { position:absolute; left:0; top:clamp(68px,9vh,90px); width:100%; height:1px; content:""; background:#d7d2c5 }
+nav { margin:0 }
+.brand { gap:12px }
+.logo { width:39px; height:44px; color:var(--oak) }
+.brandline { gap:15px }
+.brandline strong { font:600 14px Georgia,serif; letter-spacing:.13em }
+#lang { white-space:nowrap }
+h1 { padding-left:16px; border-left:1px solid #cbc5b6 }
+button,input,select { color:inherit; font:inherit; padding:0; min-width:0 }
+button,select,input:not([type=range]):not([type=color]) { border:1px solid #d4d4c7; background:#fffef8; border-radius:7px; min-height:36px; padding:5px 10px }
+button { justify-content:center; cursor:pointer; font-size:13px; font-weight:600; transition:background .15s }
+button:hover { background:#ecebdd }
+button:active { transform:translateY(1px) }
+button:disabled { opacity:.47; pointer-events:none }
+button.primary { background:var(--teal); color:white; border-color:var(--teal); padding-inline:17px }
+button.primary:hover { background:#124b4e }
+button.quiet { border-color:transparent; background:transparent }
+button.quiet:hover { background:#75847d20 }
+button.icon { padding:5px; width:34px; min-height:34px; flex:none }
+svg.i { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+:is(button,input,select,canvas,summary):focus-visible { outline:3px solid #da763a; outline-offset:2px }
+main { display:grid; grid-template-columns:minmax(0,1fr) clamp(346px,30vw,428px); padding:var(--gap); gap:var(--gap); align-items:start }
+#stage,aside { border-radius:14px; box-shadow:0 8px 35px #2631250b,0 1px 2px #2631250c }
+#stage { display:flex; flex-direction:column; position:sticky; top:14px; height:max(550px,calc(100svh - clamp(68px,9vh,90px) - 2 * var(--gap))); max-height:990px; background:#132d34; color:#fff6df; overflow:hidden; isolation:isolate }
+#viewer { flex:1; min-height:0; position:relative }
+#preview,#harbor { position:absolute; display:block; width:100%; height:100%; inset:0 }
+#preview { touch-action:none; cursor:grab }
+#preview:active { cursor:grabbing }
+#preview:focus-visible { outline-offset:-4px }
+.overlay { position:absolute; z-index:1; margin:20px }
+#slate { top:0; left:0; max-width:calc(100% - 230px); pointer-events:none; text-shadow:0 1px 10px #102739 }
+.name { font-size:clamp(25px,2.7vw,40px); line-height:1.1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#call { font:13px/1.6 Consolas,monospace; color:var(--gold); overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#viewtools { top:0; right:0; gap:2px; padding:3px; background:#102730bc; border:1px solid #d3ccb939; border-radius:9px }
+#guide { bottom:0; right:0; color:#ebeee0; font-size:12px; text-shadow:0 1px 4px #102230 }
+#stage button { background:transparent; border:1px solid transparent; color:inherit }
+#stage button:hover { background:#f4eccc1a }
+#stage button[aria-pressed=true] { background:#ffcb8120; color:var(--gold); border-color:#ffcb8140 }
+#transport { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:13px 19px; border-top:1px solid #ffdeaa36; background:#10292f }
+#stage #play { height:43px; width:43px; background:var(--gold); border-radius:50%; color:#193639 }
+#stage #play:hover { background:#ffe3ab }
+#play .i { width:20px; height:20px; fill:currentColor }
+#track { position:relative; height:56px; min-width:0; border-inline:1px solid #e5d5a046 }
+#wave,#seek { position:absolute; width:100%; height:100%; inset:0; margin:0 }
+#seek { cursor:ew-resize; opacity:0 }
+#track:focus-within { outline:2px solid var(--gold) }
+#clock { font:13px/1.5 Consolas,monospace; text-align:right; color:var(--gold); white-space:nowrap }
+#clock small { display:block; color:#bad1ca; font-size:12px }
+aside { background:var(--paper); border:1px solid #d9d5c9; padding:0 clamp(16px,1.65vw,25px); display:grid; min-width:0; align-self:stretch; align-content:space-evenly }
+section { padding:clamp(10px,1.55vh,20px) 0; display:grid; gap:clamp(6px,1.05vh,12px); min-width:0 }
+section + section { border-top:1px solid var(--line) }
+section .row { justify-content:space-between; min-width:0 }
+h2 svg.i { color:var(--oak) }
+label, .label { font-weight:550; color:var(--mid); font-size:12px }
+label input:not([type=range]), label select { display:block; width:100%; font-size:14px; font-weight:400; color:var(--ink); margin-top:5px }
+.id { gap:12px }
+.id label { flex:1; min-width:0 }
+.id input { font-family:Consolas,monospace }
+button.text { color:var(--oak); font-size:12px; min-height:26px; padding:2px 4px }
+select { text-overflow:ellipsis; width:100%; cursor:pointer; font-size:13px }
+.strip { background:#f0ede2; border-radius:7px; padding:2px 4px 2px 11px; gap:3px }
+.filename { font-size:13px; margin-right:auto; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.kind { font:600 10px/1.1 Consolas,monospace; color:var(--oak); border:1px solid #b26b4970; border-radius:4px; padding:3px 4px; letter-spacing:.03em; margin-right:5px }
+.strip button.icon { width:29px; min-height:29px }
+.strip .i { width:16px; height:16px }
+.sub { font-size:12px; color:var(--mid); min-width:61px }
+.subline { display:flex; align-items:center; gap:10px; min-width:0 }
+.subline select { flex:1 }
+#bone { width:100% }
+#rotation { display:grid; gap:3px }
+.slider { display:grid; grid-template-columns:22px minmax(0,1fr) 69px; align-items:center; gap:9px }
+#voiceOptions { display:grid; gap:4px }
+#voiceOptions .slider { grid-template-columns:53px minmax(0,1fr) 77px }
+.slider .box { position:relative; font-size:12px }
+.slider input[type=number] { margin-top:0; min-height:27px; padding:2px 20px 2px 3px; font:13px/1.2 Consolas,monospace; color:var(--ink); text-align:right; appearance:textfield }
+.slider .unit { position:absolute; right:7px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none }
+input::-webkit-inner-spin-button { appearance:none }
+input[type=range] { width:100%; margin:0; accent-color:var(--teal); cursor:pointer; height:24px }
+input[type=color] { width:26px; height:26px; cursor:pointer; border:0; padding:0; appearance:none; background:none }
+input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+input[type=color]::-webkit-color-swatch { border-radius:6px; border:1px solid #273c342a }
+#tints { display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end }
+button.swatch { background:var(--swatch); width:23px; height:23px; min-height:0; border:1px solid #233d391f; border-radius:50%; padding:0 }
+button.swatch[aria-pressed=true] { box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--teal) }
+#hex { font:12px Consolas,monospace; color:var(--mid) }
+#notice { position:fixed; z-index:5; left:50%; transform:translateX(-50%); bottom:108px; width:max-content; max-width:90%; background:#143940; border:1px solid #ffffff30; color:#fff8e9; border-radius:9px; padding:13px 20px; box-shadow:0 6px 28px #02171435; overflow-wrap:anywhere; pointer-events:none }
+#notice.error { background:#862f1a }
+#drop { position:fixed; inset:10px; z-index:6; background:#112f38e8; color:#fff3d0; display:grid; place-items:center; pointer-events:none; border:2px dashed var(--gold); border-radius:12px; font-size:20px; text-align:center }
+dialog { max-width:min(510px,92vw); border:1px solid var(--line); border-radius:14px; background:var(--paper); color:var(--ink); padding:24px; box-shadow:0 12px 70px #0e1b2570 }
+dialog::backdrop { background:#10242bb0 }
+dialog .row { justify-content:space-between }
+dialog h2 { font-size:23px }
+dialog p { margin:14px 0; line-height:1.65 }
+[hidden] { display:none!important }
+aside { container-type:inline-size }
+#color { flex:none }
+@container (max-width:355px) {
+  #hex { display:none }
+  #tints { gap:7px }
+}
+@container (max-width:300px) {
+  .sub { min-width:45px }
+  #tints { gap:5px }
+  button.swatch { width:20px; height:20px }
+}
+@media (min-width:881px) and (max-height:790px) {
+  :root { --gap:16px }
+  section { gap:6px; padding:9px 0 }
+  header { min-height:61px }
+  header::after { top:61px }
+  #stage { height:max(512px,calc(100svh - 93px)) }
+  button,select,input:not([type=range]):not([type=color]) { min-height:32px }
+  .slider input[type=number] { min-height:24px }
+  .strip { padding-block:0 }
+}
+@media (max-width:880px) {
+  main { grid-template-columns:minmax(0,1fr) }
+  #stage { position:relative; top:0; height:clamp(445px,68svh,730px) }
+  aside { grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px }
+  aside section:nth-child(2) { border-top:none }
+  header .logo { width:30px }
+  .brandline strong { display:none }
+  h1 { padding:0; border:0 }
+  header nav { gap:4px }
+  button.primary { padding-inline:11px }
+}
+@media (max-width:645px) {
+  :root { --gap:10px }
+  header { min-height:59px }
+  header::after { top:59px }
+  header nav { gap:2px }
+  .brand { gap:6px }
+  h1 { font-size:18px }
+  #open span,#save span,#guide { display:none }
+  header button { padding-inline:8px }
+  aside { grid-template-columns:minmax(0,1fr) }
+  aside section:nth-child(2) { border-top:1px solid var(--line) }
+  section { gap:10px; padding:14px 0 }
+  .overlay { margin:11px }
+  #slate { max-width:calc(100% - 155px) }
+  .name { font-size:23px }
+  #call { font-size:11px }
+  #viewtools .icon { width:27px; min-height:28px }
+  #transport { padding:10px; gap:6px }
+  #stage #play { width:35px; height:35px }
+  #stage #transport .icon { width:27px }
+  #clock,#clock small { font-size:11px }
+  #stage { height:clamp(397px,59svh,570px) }
+  #track { height:43px }
+}
+@media (max-width:370px) {
+  header .logo { display:none }
+  h1 { font-size:16px }
+  header nav { gap:1px }
+  header button { padding-inline:5px }
+  #transport { gap:3px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 42 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 17L21 6l13 11H8ZM13 13h16M17 9C13 0 29 0 25 9M11 17l3 17h14l3-17M12 34h18M17 17l1 17m7-17-1 17"/>
+      <path d="M21 20l-4 8 4 4 4-4Z" fill="#e59e53" stroke="none"/>
+      <path d="M2 39q5-3 10 0t10 0 10 0 8 0M10 44q4-2 9 0t11-1"/>
+    </svg>
+    <div class="brandline"><strong>ITONAMI</strong><h1 data-t="title"></h1></div>
+  </div>
+  <nav>
+    <button class="quiet" id="lang"></button>
+    <button id="help" class="icon quiet" data-i="help" data-tip="help"></button>
+    <button id="open" data-i="folder" data-tip="open"><span data-t="open"></span></button>
+    <button id="save" class="primary" data-i="download" data-tip="save"><span data-t="save"></span></button>
+  </nav>
+  <input type="file" multiple accept=".glb,.wav,.json" id="files" hidden>
+</header>
+<main>
+  <div id="stage">
+    <div id="viewer">
+      <canvas id="harbor" aria-hidden="true"></canvas>
+      <canvas id="preview" tabindex="0" data-tip="orbit"></canvas>
+      <div id="slate" class="overlay"><div id="actor" class="name"></div><div id="call"></div></div>
+      <div id="viewtools" class="overlay row">
+        <button class="icon" id="rig" data-tip="rig" data-i="rig" aria-pressed="false"></button>
+        <button class="icon" id="out" data-tip="out" data-i="minus"></button>
+        <button class="icon" id="in" data-tip="in" data-i="plus"></button>
+        <button class="icon" id="home" data-tip="home" data-i="home"></button>
+      </div>
+      <span id="guide" class="overlay" data-t="guide"></span>
+    </div>
+    <div id="transport">
+      <button id="play" data-i="play" data-tip="play"></button>
+      <button id="rewind" class="icon" data-i="rewind" data-tip="rewind"></button>
+      <div id="track"><canvas id="wave" aria-hidden="true"></canvas><input id="seek" type="range" min="0" step="any" value="0" data-tip="seek"></div>
+      <div id="clock"><span id="time"></span><small id="end"></small></div>
+      <button id="loop" class="icon" data-i="loop" data-tip="loop" aria-pressed="false"></button>
+    </div>
+  </div>
+  <aside>
+    <section>
+      <div class="row">
+        <h2 data-i="id"><span data-t="casting"></span></h2>
+        <button class="text quiet" id="sample" data-t="sample"></button>
+      </div>
+      <div class="id">
+        <label><span data-t="resident"></span><input id="resident" maxlength="96" spellcheck="false" autocomplete="off"></label>
+        <label><span data-t="cue"></span><input id="cue" maxlength="96" spellcheck="false" autocomplete="off"></label>
+      </div>
+    </section>
+    <section>
+      <div class="row">
+        <h2 data-i="mesh"><span data-t="model"></span></h2>
+        <button id="importModel" class="text quiet" data-t="importModel"></button>
+      </div>
+      <div class="strip"><span class="kind">GLB</span><span class="filename" id="modelName"></span>
+        <button class="icon quiet" id="exportModel" data-i="download" data-tip="exportModel"></button>
+      </div>
+      <div class="subline"><label class="sub" for="clip" data-t="clip"></label><select id="clip"></select></div>
+      <div class="subline">
+        <label class="sub" data-t="tint" for="color"></label><span id="hex"></span>
+        <div id="tints"></div><input type="color" id="color" data-tip="custom">
+      </div>
+    </section>
+    <section>
+      <div class="row">
+        <h2 data-i="rig"><span data-t="pose"></span></h2>
+        <div class="actions">
+          <button id="resetJoint" class="text quiet" data-t="resetJoint" hidden></button>
+          <button id="reset" class="text quiet" data-t="clear"></button>
+        </div>
+      </div>
+      <select id="bone" data-tip="bone"></select>
+      <div id="rotation"></div>
+    </section>
+    <section>
+      <div class="row">
+        <h2 data-i="audio"><span data-t="voice"></span></h2>
+        <div class="actions">
+          <button class="text quiet" id="align" data-t="align"></button>
+          <button class="text quiet" id="importVoice" data-t="importVoice"></button>
+        </div>
+      </div>
+      <div class="strip" id="voiceFile">
+        <span class="kind">WAV</span><span class="filename" id="voiceName"></span>
+        <button class="icon quiet" id="listen" data-i="play" data-tip="listen"></button>
+        <button class="icon quiet" id="exportVoice" data-tip="exportVoice" data-i="download"></button>
+        <button class="icon quiet" id="remove" data-i="close" data-tip="remove"></button>
+      </div>
+      <div id="voiceOptions"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="tips">
+  <div class="row"><h2 data-t="help"></h2><button class="icon quiet" id="close" data-i="close" data-tip="close"></button></div>
+  <p data-t="tip1"></p><p data-t="tip2"></p><p data-t="tip3"></p><p data-t="tip4"></p>
+</dialog>
+<div id="notice" hidden role="status"></div>
+<div id="drop" hidden data-t="drop"></div>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const langParam = new URLSearchParams(location.search).get('lang');
+let ja = (langParam || navigator.language).startsWith('ja');
+const tr = (en,jp) => ja ? jp : en;
+const tau = 2*Math.PI, rad = Math.PI/180, zero = [0,0,0], one = [1,1,1], idQ = [0,0,0,1];
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const finite = Number.isFinite, integer = n => Number.isInteger(n) && n >= 0 && n <= 1e9;
+const vec = (v,n) => Array.isArray(v) && v.length === n && v.every(finite);
+const mix = (a,b,t) => a+(b-a)*t;
+const rgb = hex => [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+function check(ok,message) {
+  if (!ok) throw new Error(message || tr('Invalid or unsupported file. See Help for supported formats.','未対応の形式か、壊れたファイルです。使える形式はヘルプをご覧ください。'));
+}
+function pick(list,i) {
+  check(Array.isArray(list) && integer(i) && i < list.length);
+  return list[i];
+}
+function parseJSON(bytes) {
+  // JSON.parse supplies the grammar. Check escaped duplicate keys before accepting the result.
+  let source, value;
+  try {
+    source = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    value = JSON.parse(source);
+  } catch { throw Error(tr('Expected UTF-8 JSON.','UTF-8 の JSON が必要です。')); }
+  const stack = [];
+  for (const m of source.matchAll(/"(?:\\[\s\S]|[^"\\])*"\s*:?|[{}\[\]]/g)) {
+    const token = m[0];
+    if (token === '{' || token === '[') {
+      check(stack.length < 64);
+      stack.push(new Set());
+    } else if (token === '}' || token === ']') stack.pop();
+    else if (token.endsWith(':')) {
+      const key = JSON.parse(token.slice(0,-1)), fields = stack.at(-1);
+      check(!fields.has(key),tr('Duplicate JSON field.','同名の項目が重複しています。'));
+      fields.add(key);
+    }
+  }
+  return value;
+}
+function validFile(s,ext) {
+  return typeof s === 'string' && s.length > 4 && Array.from(s).length <= 128
+    && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff/\\<>:"|?*]/u.test(s)
+    && !/^(?:CON|AUX|NUL|PRN|(?:COM|LPT)[1-9¹²³]) *\./i.test(s)
+    && s.slice(-4).toLowerCase() === '.'+ext;
+}
+function validateRecipe(r) {
+  const keys = (o,names) => !!o && typeof o === 'object' && !Array.isArray(o)
+    && Object.keys(o).sort().join(' ') === names.split(' ').sort().join(' ')
+    && names.split(' ').every(name=>Object.hasOwn(o,name));
+  const id = s => typeof s === 'string' && /^[A-Za-z][A-Za-z0-9_.\/-]{0,95}$/.test(s);
+  const angles = v => vec(v,3) && v.every(x=>Math.abs(x) <= 180);
+  const bad = tr('Invalid v1 character recipe.','人物設定の形式を確認してください（バージョン 1）。');
+  check(keys(r,'version resident cue model animation tint body bones voice') && r.version === 1,bad);
+  check(id(r.resident) && id(r.cue),tr('IDs start with a letter. Use 1–96 characters from A–Z, a–z, 0–9 and _ . / -','ID は英字で始め、英数字と _ . / - の 96 文字以内で指定します。'));
+  check(validFile(r.model,'glb') && (r.animation === null || integer(r.animation)),bad);
+  check(typeof r.tint === 'string' && /^#[0-9a-f]{6}$/i.test(r.tint) && angles(r.body),bad);
+  check(Array.isArray(r.bones) && r.bones.length <= 2048,bad);
+  const used = new Set();
+  for (const b of r.bones) {
+    check(keys(b,'node rotate') && integer(b.node) && !used.has(b.node) && angles(b.rotate),bad);
+    used.add(b.node);
+  }
+  const v = r.voice;
+  check(v === null || (keys(v,'file start gain') && validFile(v.file,'wav')
+    && finite(v.start) && v.start >= 0 && v.start <= 3600 && finite(v.gain) && v.gain >= 0 && v.gain <= 2),bad);
+  return r;
+}
+
+// Right-handed, column-major glTF transforms. The constant body correction is in model space.
+function quaternionProduct([x,y,z,w],[a,b,c,d]) {
+  return [w*a+x*d+y*c-z*b,w*b-x*c+y*d+z*a,w*c+x*b-y*a+z*d,w*d-x*a-y*b-z*c];
+}
+function normalize(q) {
+  const n = Math.hypot(...q);
+  check(n > 0 && finite(n));
+  return q.map(x=>x/n);
+}
+function euler(angles) {
+  let q = idQ;
+  angles.forEach((degrees,i)=>{
+    const a = degrees*rad/2, r = [0,0,0,Math.cos(a)];
+    r[i] = Math.sin(a);
+    q = quaternionProduct(r,q);
+  });
+  return q;
+}
+function slerp(a,b,t) {
+  let cos = a.reduce((n,x,i)=>n+x*b[i],0);
+  if (cos < 0) { cos = -cos; b = b.map(x=>-x); }
+  if (cos > .9995) return normalize(a.map((x,i)=>mix(x,b[i],t)));
+  const angle = Math.acos(cos), den = Math.sin(angle);
+  return a.map((x,i)=>(x*Math.sin((1-t)*angle)+b[i]*Math.sin(t*angle))/den);
+}
+function trs(t=zero,[x,y,z,w]=idQ,[a,b,c]=one) {
+  return [(1-2*y*y-2*z*z)*a,2*(x*y+z*w)*a,2*(x*z-y*w)*a,0,
+    2*(x*y-z*w)*b,(1-2*x*x-2*z*z)*b,2*(y*z+x*w)*b,0,
+    2*(x*z+y*w)*c,2*(y*z-x*w)*c,(1-2*x*x-2*y*y)*c,0,...t,1];
+}
+function compose(a,b) {
+  const c = new Array(16);
+  for (let i=0;i<16;i+=4) {
+    for (let k=0;k<3;k++) c[i+k] = a[k]*b[i]+a[4+k]*b[i+1]+a[8+k]*b[i+2]+a[12+k]*b[i+3];
+    c[i+3] = b[i+3];
+  }
+  return c;
+}
+function point(m,x,y,z) {
+  return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+}
+
+// Only self-contained GLB 2.0 is read. No URI is ever resolved.
+function readGLB(file,bytes) {
+  const view = new DataView(bytes), u32 = i=>view.getUint32(i,true);
+  const bad = tr('Expected a GLB 2.0 with one embedded binary buffer.','バイナリを内蔵した GLB 2.0 を開いてください。');
+  check(bytes.byteLength >= 32 && u32(0) === 0x46546c67 && u32(4) === 2 && u32(8) === bytes.byteLength,bad);
+  const len = u32(12), off = 28+len;
+  check(len <= 2097152 && len%4 === 0 && off<=bytes.byteLength && u32(16) === 0x4e4f534a
+    && u32(off-4) === 0x004e4942 && u32(off-8)%4 === 0 && off+u32(off-8) === bytes.byteLength,bad);
+  const doc = parseJSON(new Uint8Array(bytes,20,len)), buffer = pick(doc.buffers,0);
+  check(doc.asset?.version === '2.0' && (doc.asset.minVersion ?? '2.0')==='2.0' && doc.buffers.length === 1 && !('uri' in buffer)
+    && integer(buffer.byteLength) && u32(off-8)-buffer.byteLength >= 0 && u32(off-8)-buffer.byteLength < 4,bad);
+  check((doc.extensionsRequired ?? []).every(x=>x==='KHR_materials_unlit') && !(doc.images || []).some(img=>'uri' in img),
+    tr('External images and required glTF extensions are unsupported.','外部画像や必須の拡張を含む GLB は読み込めません。'));
+  for(const mat of doc.materials ?? []) {
+    const pbr=mat.pbrMetallicRoughness ?? {};
+    check(!('normalTexture' in mat || 'occlusionTexture' in mat || 'emissiveTexture' in mat ||
+      'baseColorTexture' in pbr || 'metallicRoughnessTexture' in pbr),
+      tr('Bake textures into vertex colours or use solid material colours.','テクスチャを頂点色に焼き込むか、単色のマテリアルにしてください。'));
+  }
+  const heavy = tr('This model exceeds the preview limits. Try a smaller mesh or clip.','プレビューの上限を超えました。小さいモデルや短い動きでお試しください。');
+  const cache = new Map();
+  let scalars = 0, vertices = 0, triangles = 0, keyframes = 0;
+  function read(index,width,kind='float',attribute=false) {
+    const acc = pick(doc.accessors,index), v = pick(doc.bufferViews,acc.bufferView);
+    const type = acc.componentType, n = acc.count, norm = acc.normalized ?? false;
+    const size = type === 5121 || type === 5120 ? 1 : type === 5123 || type === 5122 ? 2 : 4;
+    const step = v.byteStride ?? width*size, start = v.byteOffset ?? 0, delta = acc.byteOffset ?? 0;
+    const shapes = {1:'SCALAR',3:'VEC3',4:'VEC4',16:'MAT4'};
+    check(acc.type === shapes[width] && !('sparse' in acc) && integer(n) && n>0 && v.buffer === 0);
+    const small = type===5121 || type===5123, signed=type===5120 || type===5122;
+    check(kind==='index' ? (small || type===5125) && !norm :
+      kind==='joint' ? small && !norm :
+      type===5126 && !norm || kind==='color' && small && norm===true || kind==='rotation' && (small || signed) && norm===true);
+    check(integer(v.byteLength) && integer(start) && integer(delta) && integer(step) && step>=width*size && step<=252
+      && start+v.byteLength<=buffer.byteLength && delta+(n-1)*step+width*size<=v.byteLength
+      && delta%size===0 && (start+delta)%size===0 && (!attribute || ((start+delta)%4===0 && step%4===0)));
+    if (cache.has(index)) return cache.get(index);
+    scalars += n*width;
+    check(scalars<=5000000,heavy);
+    const a = new Float64Array(n*width);
+    for(let i=0;i<n;i++) for(let k=0;k<width;k++) {
+      const at = off+start+delta+i*step+k*size;
+      const val = type===5126 ? view.getFloat32(at,true) : type===5120 ? view.getInt8(at) :
+        type===5122 ? view.getInt16(at,true) : size===1 ? view.getUint8(at) :
+        size===2 ? view.getUint16(at,true) : u32(at);
+      check(finite(val));
+      a[i*width+k] = !norm ? val : signed ? Math.max(-1,val/(size===1?127:32767)) : val/(size===1 ? 255 : 65535);
+    }
+    cache.set(index,a);
+    return a;
+  }
+  check(Array.isArray(doc.nodes) && doc.nodes.length>0 && doc.nodes.length<=2048,heavy);
+  const nodes = doc.nodes.map((n,i)=>{
+    const t = n.translation ?? zero, q = n.rotation ?? idQ, s = n.scale ?? one;
+    check(!('matrix' in n) && !('weights' in n),tr('Bake node transforms to translation, rotation and scale. Morph targets are unsupported.','行列を移動・回転・拡縮に変換してください。モーフには対応していません。'));
+    check(vec(t,3) && vec(q,4) && Math.abs(q.reduce((sum,x)=>sum+x*x,0)-1)<=.002 && vec(s,3) && Array.isArray(n.children ?? []));
+    check(n.mesh!==undefined || n.skin===undefined);
+    return {t,q:normalize(q),s,name:typeof n.name==='string' ? n.name.slice(0,120) : '',
+      parent:-1,children:n.children ?? [],mesh:n.mesh,skin:n.skin,i};
+  });
+  for (const n of nodes) for (const child of n.children) {
+    const c = pick(nodes,child);
+    check(c.parent===-1);
+    c.parent=n.i;
+  }
+  const roots = nodes.filter(n=>n.parent<0).map(n=>n.i), order = [];
+  function traverse(i,depth) {
+    const n = pick(nodes,i);
+    check(depth<128 && !n.seen);
+    n.seen=true;
+    order.push(i);
+    for(const child of n.children) traverse(child,depth+1);
+  }
+  roots.forEach(i=>traverse(i,0));
+  check(order.length===nodes.length);
+  const sceneRoots = doc.scenes ? pick(doc.scenes,doc.scene ?? 0).nodes : roots;
+  check(Array.isArray(sceneRoots));
+  for (const i of sceneRoots) {
+    const n = pick(nodes,i);
+    check(n.parent<0 && !n.visible);
+    n.visible = true;
+  }
+  for(const i of order) {
+    const n=nodes[i];
+    if(n.parent>=0) n.visible=nodes[n.parent].visible;
+  }
+  const skins = new Map(), batches = [];
+  let jointCount=0;
+  function skinAt(index) {
+    if (skins.has(index)) return skins.get(index);
+    const skin = pick(doc.skins,index), ids = skin.joints;
+    check(Array.isArray(ids) && ids.length && ids.length<=nodes.length && new Set(ids).size===ids.length);
+    jointCount+=ids.length; check(jointCount<=32768,heavy);
+    const bind = skin.inverseBindMatrices===undefined ? null : read(skin.inverseBindMatrices,16);
+    let root=skin.skeleton;
+    const joints = ids.map((id,k)=>{
+      let ancestor=pick(nodes,id);
+      check(ancestor.visible);
+      while(ancestor.i!==root && ancestor.parent!==-1) ancestor=nodes[ancestor.parent];
+      if(root===undefined) root=ancestor.i;
+      check(ancestor.i===root);
+      const inv = bind ? Array.from(bind.subarray(k*16,k*16+16)) : trs();
+      check(inv[3]===0 && inv[7]===0 && inv[11]===0 && inv[15]===1);
+      return {id,inv};
+    });
+    skins.set(index,joints);
+    return joints;
+  }
+  for (const i of order) {
+    const n = nodes[i];
+    if(!n.visible || n.mesh===undefined) continue;
+    const mesh = pick(doc.meshes,n.mesh);
+    const skin = n.skin===undefined ? null : skinAt(n.skin);
+    check(Array.isArray(mesh.primitives) && mesh.primitives.length>0 && !('weights' in mesh));
+    for (const p of mesh.primitives) {
+      check((p.mode ?? 4)===4 && !p.targets && p.attributes && !('JOINTS_1' in p.attributes),
+        tr('Use triangles with up to four joint weights and no morph targets.','一頂点につき最大 4 関節、モーフを含まない三角形のモデルに対応しています。'));
+      const a=p.attributes, pos=read(a.POSITION,3,'float',true), count=pos.length/3;
+      const idx=p.indices===undefined ? null : read(p.indices,1,'index');
+      const faces=(idx ? idx.length : count)/3;
+      vertices+=count; triangles+=faces;
+      check(vertices<=150000 && triangles<=150000 && batches.length<2048,heavy);
+      check(Number.isInteger(faces) && (!idx || idx.every(j=>j<count)));
+      const mat=p.material===undefined ? {} : pick(doc.materials,p.material);
+      const base=mat.pbrMetallicRoughness?.baseColorFactor ?? [1,1,1,1], emit=mat.emissiveFactor ?? zero;
+      check(vec(base,4) && vec(emit,3) && [...base,...emit].every(x=>x>=0 && x<=1));
+      const hasColor=a.COLOR_0!==undefined;
+      const cw=hasColor && pick(doc.accessors,a.COLOR_0).type==='VEC3' ? 3 : 4;
+      const cols=hasColor ? read(a.COLOR_0,cw,'color',true) : null;
+      check(!cols || (cols.length===count*cw && cols.every(x=>x>=0 && x<=1)));
+      const colors = new Float32Array(count*3);
+      for(let j=0;j<count;j++) for(let c=0;c<3;c++) colors[j*3+c]=base[c]*(cols ? cols[j*cw+c] : 1);
+      let joints=null, weights=null;
+      if(skin) {
+        joints=read(a.JOINTS_0,4,'joint',true);
+        weights=read(a.WEIGHTS_0,4,'color',true).slice();
+        check(joints.length===count*4 && weights.length===count*4 && joints.every(j=>j<skin.length)
+          && weights.every(w=>w>=0 && w<=1));
+        for(let k=0;k<weights.length;k+=4) {
+          const sum=weights[k]+weights[k+1]+weights[k+2]+weights[k+3];
+          check(sum>0);
+          for(let l=k;l<k+4;l++) weights[l]/=sum;
+        }
+      }
+      batches.push({i,pos,idx,faces,skin,joints,weights,colors,emit,points:new Float64Array(pos.length)});
+    }
+  }
+  check(batches.length>0,tr('No triangle meshes in the selected scene.','シーンに三角形のメッシュがありません。'));
+  const clips=(doc.animations ?? []).map((a,i)=>{
+    const targets=new Set();
+    let duration=0;
+    const tracks=a.channels.map(channel=>{
+      const {node,path} = channel.target;
+      pick(nodes,node);
+      const q=path==='rotation', target=node+'/'+path;
+      check((q || path==='translation') && !targets.has(target),
+        tr('Use one rotation or translation track per property. Scale animation is unsupported.','移動と回転は各 1 トラックまで、拡縮は固定値のみです。'));
+      targets.add(target);
+      const s=pick(a.samplers,channel.sampler), mode=s.interpolation ?? 'LINEAR', width=q ? 4 : 3;
+      check(['LINEAR','STEP'].includes(mode),tr('Use LINEAR or STEP interpolation.','補間は LINEAR または STEP を選んでください。'));
+      const times=read(s.input,1), values=read(s.output,width,q?'rotation':'float');
+      keyframes+=times.length;
+      check(keyframes<=300000,heavy);
+      check(values.length===times.length*width && times.every((t,k)=> t>=0 && t<=3600 && (!k || t>times[k-1])));
+      duration=Math.max(duration,times.at(-1));
+      const data = Array.from(times,(_,k)=>{
+        const v=Array.from(values.subarray(k*width,k*width+width));
+        if(q) check(Math.abs(v.reduce((sum,x)=>sum+x*x,0)-1)<=.03);
+        return q ? normalize(v) : v;
+      });
+      return {node,q,times,data,step:mode==='STEP'};
+    });
+    check(tracks.length>0 && duration>0);
+    return {tracks,duration,name:typeof a.name==='string' ? a.name.slice(0,120) : '',i};
+  });
+  const model={file,bytes,nodes,order,batches,clips,skins};
+  fit(model);
+  return model;
+}
+
+function sample(track,t) {
+  const {times,data,q,step}=track;
+  let l=0, r=times.length;
+  while(r-l>1) {
+    const mid=(l+r)>>1;
+    if(t<times[mid]) r=mid; else l=mid;
+  }
+  if(step || t<=times[l] || r===times.length) return data[l];
+  const f=(t-times[l])/(times[r]-times[l]);
+  return q ? slerp(data[l],data[r],f) : data[l].map((x,i)=>mix(x,data[r][i],f));
+}
+function pose(m,clip,t,bones,body) {
+  const local=m.nodes.map(n=>({t:n.t,q:n.q}));
+  if(clip) for(const track of clip.tracks) local[track.node][track.q?'q':'t']=sample(track,t);
+  for(const b of bones) local[b.node].q=quaternionProduct(local[b.node].q,euler(b.rotate));
+  const root=trs(zero,euler(body)), world=[];
+  for(const i of m.order) {
+    const {parent,s}=m.nodes[i], {t,q}=local[i];
+    world[i]=compose(parent<0 ? root : world[parent],trs(t,q,s));
+    check(world[i].every(finite));
+  }
+  return world;
+}
+function deform(m,world) {
+  for(const skin of m.skins.values()) for(const joint of skin) joint.matrix=compose(world[joint.id],joint.inv);
+  for(const {i,pos,points,skin,weights,joints} of m.batches) {
+    for(let j=0,k=0;j<pos.length;j+=3,k+=4) {
+      const x=pos[j], y=pos[j+1], z=pos[j+2];
+      let px=0,py=0,pz=0;
+      for(let l=k;l<k+(skin?4:1);l++) {
+        const w=skin ? weights[l] : 1;
+        if(!w) continue;
+        const mat=skin ? skin[joints[l]].matrix : world[i];
+        px+=w*(mat[0]*x+mat[4]*y+mat[8]*z+mat[12]);
+        py+=w*(mat[1]*x+mat[5]*y+mat[9]*z+mat[13]);
+        pz+=w*(mat[2]*x+mat[6]*y+mat[10]*z+mat[14]);
+      }
+      points[j]=px; points[j+1]=py; points[j+2]=pz;
+    }
+  }
+}
+function fit(m) {
+  deform(m,pose(m,null,0,[],zero));
+  const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+  for(const {points} of m.batches) for(let j=0;j<points.length;j++) {
+    const i=j%3, x=points[j];
+    lo[i]=Math.min(lo[i],x);
+    hi[i]=Math.max(hi[i],x);
+  }
+  m.center=lo.map((x,i)=>(x+hi[i])/2);
+  m.size=hi.map((x,i)=>x-lo[i]);
+  check(m.center.every(finite) && m.size.every(finite) && Math.max(...m.size)>1e-12);
+}
+
+// Ivo, a little baker who listens for the ferry. Build a real skinned GLB and feed it
+// through the same reader as a local model. Nothing in the renderer assumes this rig.
+function makeIvo() {
+  const joints=[], nodes=[], positions=[], colors=[], indices=[], jointSlots=[], weights=[];
+  function bone(name,parent,origin) {
+    const i=nodes.length, base=joints[parent] ?? zero;
+    nodes.push({name,translation:origin.map((x,k)=>x-base[k])});
+    if (parent!==null) (nodes[parent].children ??= []).push(i);
+    joints.push(origin);
+    return i;
+  }
+  const root=bone('Root',null,zero), coat=bone('Coat',root,[0,.48,0]), head=bone('Head',coat,[0,1,.03]);
+  const arm=bone('Waving arm',coat,[.325,.828,0]), paw=bone('Waving paw',arm,[.654,.81,.055]);
+  const other=bone('Resting arm',coat,[-.32,.83,0]), tail=bone('Tail',root,[-.19,.4,-.18]);
+  const ears=[bone('Right ear',head,[-.35,1.61,0]),bone('Left ear',head,[.35,1.61,0])];
+  const scarf=bone('Neckerchief',coat,[-.17,.929,.305]), hat=bone('Beret',head,[.04,1.725,0]);
+  const legs=[bone('Right boot',root,[-.165,.31,.02]),bone('Left boot',root,[.165,.31,.02])];
+  const fur='#eeaa55', light='#ffd585', ivory='#fff0c4', red='#d95432', coral='#ff8652', gold='#fec45d';
+  const ink='#28202a', navy='#193747', sea='#28787b', deep='#195962', leather='#763f34', umber='#a45631';
+  // Cross-sections close in rings, bottom to top. Heights, radii, centre x/z are metres.
+  function loft(j,color,rings,sides=12,transform=null) {
+    const rgba=[...rgb(color).map(x=>x**2.2),1];
+    for(let r=0;r<rings.length;r++) {
+      const [y,rx,rz,x=0,z=0]=rings[r], start=positions.length/3;
+      for(let i=0;i<sides;i++) {
+        const a=i*tau/sides, p=[x+rx*Math.sin(a),y,z+rz*Math.cos(a)];
+        positions.push(...(transform ? transform(p) : p));
+        colors.push(...rgba); jointSlots.push(j,0,0,0); weights.push(1,0,0,0);
+        if (r) {
+          const b=start+i, c=start+(i+1)%sides;
+          if(rings[r-1][1]) indices.push(b-sides,c-sides,b);
+          if(rx) indices.push(b,c-sides,c);
+        }
+      }
+    }
+  }
+  function oval(j,color,x,y,z,w,h,d,n=12,v=7) {
+    const rings=[];
+    for(let k=0;k<=v;k++) {
+      const a=Math.PI*k/v, r=k===v ? 0 : Math.sin(a);
+      rings.push([y-h*Math.cos(a),r*w,r*d,x,z]);
+    }
+    loft(j,color,rings,n);
+  }
+  function tube(j,color,p,q,r,end=r,n=9) {
+    const [a,b,c]=q.map((x,i)=>x-p[i]), h=Math.hypot(a,b,c), d=Math.hypot(a,b);
+    const u=d>0 ? [b/d,-a/d,0] : [1,0,0], v=[a/h,b/h,c/h];
+    const w=[u[1]*v[2],-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    loft(j,color,[[0,0,0],[0,r,r],[h,end,end],[h,0,0]],n,
+      ([x,y,z])=>p.map((o,i)=>o+u[i]*x+v[i]*y+w[i]*z));
+  }
+  for(const [k,s] of [-1,1].entries()) {
+    const leg=legs[k], x=.158*s;
+    oval(leg,navy,x,.28,0,.126,.20,.13);
+    oval(leg,leather,x,.117,.05,.15,.122,.202,12,6);
+    oval(leg,'#392f32',x,.044,.055,.157,.044,.207,12,5);
+    tube(leg,umber,[x,.17,0],[x,.22,0],.127,.14,12);
+    tube(leg,gold,[x-.06,.18,.13],[x+.06,.18,.13],.012);
+  }
+  // A hooked tail shows the direction of a turn, even in silhouette.
+  const hooks=[[-.20,.37,-.17],[-.43,.31,-.24],[-.61,.36,-.25],[-.724,.48,-.23],
+    [-.745,.63,-.21],[-.72,.73,-.19],[-.68,.805,-.17]];
+  for(let i=1;i<hooks.length;i++) {
+    const c=[fur,fur,umber,fur,umber,fur,ivory][i], r=.05+.006*i;
+    tube(tail,c,hooks[i-1],hooks[i],r,r+.007);
+    oval(tail,c,...hooks[i],r+.006,r+.006,r+.006,9,5);
+  }
+  loft(coat,deep,[[.274,0,0],[.278,.334,.235],[.34,.39,.282],[.66,.35,.257],[.87,.319,.21],[.986,.178,.146],[1,0,0]],16);
+  loft(coat,sea,[[.376,.39,.283],[.62,.369,.277],[.84,.345,.265],[.968,.24,.218],[1,0,0]],16);
+  loft(coat,navy,[[.32,.394,.286],[.38,.396,.29],[.394,.39,.284]],16);
+  loft(coat,gold,[[.38,.397,.29],[.393,.396,.29]],16);
+  for (const y of [.49,.62,.75]) for(const s of [-1,1]) {
+    oval(coat,gold,s*.086,y,.267,.026,.026,.018,8,5);
+  }
+  tube(other,deep,[-.287,.839,0],[-.427,.54,.07],.131,.113);
+  oval(other,sea,-.305,.797,.009,.134,.143,.139);
+  tube(other,navy,[-.407,.59,.058],[-.431,.525,.086],.123,.121);
+  tube(other,gold,[-.414,.566,.066],[-.419,.554,.072],.126);
+  oval(other,ivory,-.44,.477,.111,.103,.114,.115);
+  tube(arm,sea,[.289,.827,0],[.599,.802,.05],.14,.104);
+  oval(arm,sea,.318,.823,0,.145,.138,.14);
+  tube(arm,navy,[.546,.81,.033],[.633,.81,.054],.121,.117);
+  tube(arm,gold,[.572,.81,.04],[.592,.81,.047],.124);
+  oval(paw,ivory,.72,.813,.066,.138,.112,.10);
+  for(let k=-1;k<=1;k++) {
+    oval(paw,ivory,.806-.018*Math.abs(k),.813+k*.073,.069,.071,.056,.067,9,5);
+    oval(paw,'#e78b71',.813-.018*Math.abs(k),.813+k*.073,.13,.028,.025,.015,8,5);
+  }
+  oval(paw,'#e78b71',.726,.813,.16,.048,.054,.014,10,5);
+  oval(paw,ivory,.702,.914,.079,.06,.06,.069);
+  // Loose red neckerchief with a tiny brass bell.
+  oval(coat,red,0,.938,.04,.393,.125,.292,18,8);
+  oval(coat,coral,0,.976,.045,.398,.086,.28,18,6);
+  oval(coat,red,-.168,.914,.319,.098,.086,.065);
+  loft(scarf,red,[[.532,0,0,-.3,.19],[.586,.073,.028,-.295,.21],[.676,.092,.036,-.27,.242],[.91,.065,.028,-.178,.31]],8);
+  loft(scarf,'#ffb652',[[.615,.083,.034,-.286,.224],[.638,.086,.038,-.278,.234]],8);
+  oval(coat,gold,.032,.862,.3,.061,.063,.041);
+  oval(coat,leather,.032,.847,.338,.012,.015,.009,6,4);
+  // The cheeks, ears, markings and eyes are solids. They stay attached around the back.
+  loft(head,fur,[[.937,0,0],[.982,.26,.239],[1.08,.45,.338],[1.228,.539,.408],[1.38,.535,.415],
+    [1.526,.486,.38],[1.644,.391,.318],[1.746,.236,.211],[1.786,0,0]],22);
+  for(const [k,s] of [-1,1].entries()) {
+    loft(ears[k],fur,[[1.47,.18,.157,s*.342],[1.65,.165,.124,s*.361],[1.875,.045,.052,s*.456],[1.916,0,0,s*.47]],10);
+    loft(ears[k],'#ca6743',[[1.56,.105,.025,s*.393,.132],[1.63,.094,.022,s*.391,.13],[1.84,0,0,s*.454,.071]],9);
+    oval(head,light,.305*s,1.18,.19,.194,.108,.136);
+    oval(head,'#f57f51',.324*s,1.224,.327,.081,.036,.027,10,5);
+    oval(head,ivory,.094*s,1.204,.375,.159,.122,.076,12,8);
+    oval(head,ink,.205*s,1.35,.385,.066,.086,.036,12,8);
+    oval(head,'#673832',.208*s,1.33,.398,.051,.051,.024,12,6);
+    oval(head,'#fffbee',.195*s-.009,1.381,.42,.023,.026,.012,8,5);
+    oval(head,ink,.207*s,1.343,.416,.028,.042,.009,10,6);
+    tube(head,umber,[s*.159,1.503,.371],[s*.235,1.513,.343],.015,.01);
+    for(let i=0;i<2;i++) tube(head,ivory,[s*.377,1.217-i*.051,.305],[s*(.58-.015*i),1.242-i*.093,.26],.007,.003,6);
+    for(let i=0;i<2;i++) tube(head,umber,[s*.47,1.321+i*.087,.202],[s*.518,1.36+i*.077,.089],.017,.03,7);
+    tube(head,leather,[0,1.19,.452],[s*.05,1.172,.454],.009);
+    tube(head,leather,[s*.05,1.172,.454],[s*.091,1.192,.453],.009,.006);
+  }
+  loft(head,'#733832',[[1.198,0,0,0,.454],[1.249,.064,.033,0,.452],[1.268,.049,.021,0,.45],[1.272,0,0,0,.45]],10);
+  for(const x of [-.09,0,.09]) {
+    const y=1.52+Math.abs(x)*.66;
+    tube(head,umber,[x,y,.384-Math.abs(x)*.4],[x*1.5,1.693,.277],.009,.036,7);
+  }
+  // Soft baker's cap cocked to one side.
+  oval(hat,navy,-.037,1.683,.079,.397,.076,.33,16,6);
+  oval(hat,'#215567',-.09,1.765,.046,.416,.13,.341,16,8);
+  oval(hat,navy,-.203,1.882,.064,.047,.035,.058,9,5);
+  oval(hat,gold,-.065,1.716,.408,.077,.074,.024,10,5);
+  oval(hat,navy,-.065,1.716,.431,.057,.054,.013,10,5);
+  tube(hat,gold,[-.065,1.681,.445],[-.065,1.752,.445],.009);
+  tube(hat,gold,[-.088,1.729,.445],[-.042,1.729,.445],.007);
+  for(const s of [-1,1]) tube(hat,gold,[-.065,1.681,.445],[-.065+s*.032,1.702,.445],.007,.009);
+
+  const gltf={asset:{version:'2.0',generator:'Itonami Character Studio'},scene:0,
+    scenes:[{nodes:[root,nodes.length]}],nodes,accessors:[],bufferViews:[],animations:[]};
+  const chunks=[];
+  let size=0;
+  function append(source,type,num=5126,target) {
+    const data=num===5123 ? new Uint16Array(source) : new Float32Array(source);
+    const width={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[type];
+    const bufferView=gltf.bufferViews.push({buffer:0,byteOffset:size,byteLength:data.byteLength,target})-1;
+    chunks.push(new Uint8Array(data.buffer));
+    size+=Math.ceil(data.byteLength/4)*4;
+    const accessor={bufferView,type,componentType:num,count:data.length/width};
+    if(!bufferView || type==='SCALAR') {
+      accessor.min=Array(width).fill(Infinity);
+      accessor.max=Array(width).fill(-Infinity);
+      data.forEach((n,i)=>{
+        accessor.min[i%width]=Math.min(n,accessor.min[i%width]);
+        accessor.max[i%width]=Math.max(n,accessor.max[i%width]);
+      });
+    }
+    return gltf.accessors.push(accessor)-1;
+  }
+  const attributes={POSITION:append(positions,'VEC3',5126,34962),COLOR_0:append(colors,'VEC4',5126,34962),
+    JOINTS_0:append(jointSlots,'VEC4',5123,34962),WEIGHTS_0:append(weights,'VEC4',5126,34962)};
+  gltf.meshes=[{primitives:[{attributes,indices:append(indices,'SCALAR',5123,34963)}]}];
+  gltf.skins=[{skeleton:root,joints:joints.map((_,i)=>i),
+    inverseBindMatrices:append(joints.flatMap(p=>trs(p.map(x=>-x))),'MAT4')}];
+  nodes.push({name:'Ivo',mesh:0,skin:0});
+  function clip(name,times,actions) {
+    const input=append(times,'SCALAR'), samplers=[], channels=[];
+    for(const [node,axis,curve] of actions) {
+      const translate=axis==='up', path=translate ? 'translation' : 'rotation';
+      const output=append(curve.flatMap(x=>translate ? [0,x,0] : euler(zero.map((_,i)=>i===axis ? x : 0))),
+        translate ? 'VEC3' : 'VEC4');
+      const sampler=samplers.push({input,output})-1;
+      channels.push({sampler,target:{node,path}});
+    }
+    gltf.animations.push({name,samplers,channels});
+  }
+  clip('Answer the bell',[0,.22,.42,.6,.81,1.03,1.26,1.5,1.83,2.2,2.6],[
+    [root,'up',[0,-.033,.06,.02,0,.035,.013,.026,0,-.014,0]],
+    [coat,2,[0,4,-7,-4,-2,-5,-3,-4,-2,2,0]],
+    [arm,2,[-48,-57,6,42,29,47,32,45,28,-32,-48]],
+    [paw,2,[0,8,14,24,-24,25,-26,26,-12,-14,0]],
+    [head,2,[0,-6,4,10,9,11,9,11,6,-3,0]],
+    [ears[1],2,[0,-9,10,-6,0,4,-6,2,3,-6,0]],
+    [tail,2,[0,16,-13,-16,-4,11,14,4,-12,8,0]],
+    [other,2,[0,4,-9,-4,-2,-5,-2,-5,-3,2,0]],
+    [scarf,2,[0,-6,17,-12,-3,5,-3,5,1,-4,0]]
+  ]);
+  clip('Watch the ferry',[0,.45,1.1,1.7,2.4,3.1,3.8],[
+    [arm,2,[-48,-52,-49,-48,-53,-50,-48]],[head,1,[0,-22,-30,-18,18,24,0]],
+    [coat,2,[0,4,5,0,-4,-4,0]],[tail,2,[0,-18,12,-8,13,-6,0]],[ears[0],2,[0,-2,-7,5,-12,3,0]]
+  ]);
+  gltf.buffers=[{byteLength:size}];
+  const data=new TextEncoder().encode(JSON.stringify(gltf)), padded=Math.ceil(data.length/4)*4;
+  const bytes=new ArrayBuffer(28+padded+size), out=new Uint8Array(bytes), view=new DataView(bytes);
+  [0x46546c67,2,bytes.byteLength,padded,0x4e4f534a].forEach((x,i)=>view.setUint32(i*4,x,true));
+  out.fill(32,20,20+padded); out.set(data,20);
+  view.setUint32(20+padded,size,true); view.setUint32(24+padded,0x004e4942,true);
+  chunks.forEach((c,i)=>out.set(c,28+padded+gltf.bufferViews[i].byteOffset));
+  return bytes;
+}
+
+// A two-syllable call made from a pitched source with moving formants.
+function makeCall() {
+  const rate=24000, n=rate, bytes=new ArrayBuffer(44+n*2), view=new DataView(bytes);
+  const mark=(pos,word)=>new Uint8Array(bytes).set(new TextEncoder().encode(word),pos);
+  const u16=(i,n)=>view.setUint16(i,n,true),u32=(i,n)=>view.setUint32(i,n,true);
+  mark(0,'RIFF'); u32(4,bytes.byteLength-8); mark(8,'WAVEfmt '); u32(16,16); u16(20,1); u16(22,1);
+  u32(24,rate); u32(28,rate*2); u16(32,2); u16(34,16); mark(36,'data'); u32(40,n*2);
+  for(const [start,duration,pitch,rise,vowel] of [[.016,.26,301,95,720],[.341,.53,436,-124,503]]) {
+    let phase=0;
+    for(let i=0;i<duration*rate;i++) {
+      const t=i/rate,u=t/duration,f=pitch+rise*u+30*Math.sin(Math.PI*u)+5*Math.sin(33*t);
+      phase+=tau*f/rate;
+      let sample=0;
+      for(let h=1;h<=12;h++) {
+        const peak=(center,width)=>Math.exp(-(((h*f-center)/width)**2));
+        const amp=(.19+peak(vowel-130*u,252)+.48*peak(1540-460*u,330)+.18*peak(2760,410))/h;
+        sample+=amp*Math.sin(phase*h);
+      }
+      const env=Math.min(1,i/(.018*rate))*Math.sin(Math.PI*u)**.55;
+      view.setInt16(44+2*(i+Math.round(start*rate)),Math.round(15900*env*Math.tanh(sample)),true);
+    }
+  }
+  return bytes;
+}
+function readWav(file,bytes) {
+  const view=new DataView(bytes), u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
+  const tag=i=>String.fromCharCode(...new Uint8Array(bytes,i,4));
+  const bad=tr('Use a mono or stereo PCM WAV (8, 16, 24 or 32 bits).','モノラルかステレオの整数 PCM WAV（8・16・24・32 ビット）に対応しています。');
+  check(view.byteLength>=44 && tag(0)==='RIFF' && u32(4)+8===view.byteLength && tag(8)==='WAVE',bad);
+  let format=null, data=null, size=0;
+  for(let i=12;i<view.byteLength;) {
+    check(i+8<=view.byteLength,bad);
+    const id=tag(i), len=u32(i+4), offset=i+8;
+    i=offset+len+(len%2);
+    check(i<=view.byteLength,bad);
+    if(id==='fmt ') {
+      check(format===null && len>=16 && (len===16 || (len>=18 && 18+u16(offset+16)<=len)),bad);
+      const pcm=u16(offset), valid=[1,0,0,0,0,0,16,0,128,0,0,170,0,56,155,113];
+      check(pcm===1 || (pcm===65534 && len>=40 && u16(offset+16)>=22 && u16(offset+18)>0
+        && u16(offset+18)<=u16(offset+14) && valid.every((x,k)=>view.getUint8(offset+24+k)===x)),bad);
+      format=offset;
+    } else if(id==='data') {
+      check(data===null,bad);
+      data=offset; size=len;
+    }
+  }
+  check(format!==null && data!==null && size>0,bad);
+  const channels=u16(format+2), rate=u32(format+4), depth=u16(format+14)/8, stride=depth*channels;
+  check([1,2].includes(channels) && [1,2,3,4].includes(depth) && rate>=8000 && rate<=96000
+    && u16(format+12)===stride && u32(format+8)===stride*rate && size%stride===0 && size/depth<=16000000,
+    tr('Use 8–96 kHz mono or stereo PCM, up to 16 million samples.','8〜96 kHz のモノラルかステレオの整数 PCM、合計 1,600 万サンプルまでです。'));
+  const frames=size/stride, pcm=Array.from({length:channels},()=>new Float32Array(frames));
+  const peaks=new Float32Array(Math.min(4096,frames));
+  for(let i=0;i<frames;i++) for(let k=0;k<channels;k++) {
+    const offset=data+stride*i+depth*k;
+    const v=depth===1 ? view.getUint8(offset)-128 : depth===2 ? view.getInt16(offset,true) :
+      depth===3 ? (u16(offset) | view.getInt8(offset+2)<<16) : view.getInt32(offset,true);
+    const value=v/2**(depth*8-1), j=Math.floor(i*peaks.length/frames);
+    pcm[k][i]=value;
+    peaks[j]=Math.max(peaks[j],Math.abs(value));
+  }
+  return {file,bytes,pcm,rate,duration:frames/rate,peaks};
+}
+
+// Print-like layers behind the turntable. Paint again only when the view changes size.
+function harbor(ctx,w,h) {
+  let seed=1367;
+  const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+  const ground=h*.593;
+  function fill(color,x,y,width,height) { ctx.fillStyle=color; ctx.fillRect(x,y,width,height); }
+  function fade(y,height,stops) {
+    const g=ctx.createLinearGradient(0,y,0,y+height);
+    stops.forEach(([v,c])=>g.addColorStop(v,c)); fill(g,0,y,w,height);
+  }
+  function line(x,y,x1,y1,color,size=1) {
+    ctx.strokeStyle=color; ctx.lineWidth=size; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x1,y1); ctx.stroke();
+  }
+  function poly(points,c) {
+    ctx.beginPath(); points.forEach(([x,y])=>ctx.lineTo(x,y)); ctx.closePath(); ctx.fillStyle=c; ctx.fill();
+  }
+  function ellipse(x,y,a,b,c,edge,width=1) {
+    ctx.beginPath(); ctx.ellipse(x,y,a,b,0,0,tau); ctx.fillStyle=c; ctx.fill();
+    if(edge) { ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke(); }
+  }
+  function light(x,y,r,c) {
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'#ffc77800');
+    fill(g,x-r,y-r,r*2,r*2);
+  }
+  fade(0,h,[[0,'#102337'],[.29,'#276172'],[.49,'#76a6a2'],[.62,'#ffc588'],[1,'#15434d']]);
+  for(let i=0;i<w*.13;i++) {
+    const x=random()*w,y=random()*ground*.69,r=.2+random()**4*1.3;
+    ellipse(x,y,r,r,'#fff1c6bc');
+    if(r>1.12){ line(x-3*r,y,x+3*r,y,'#fff0bc9e'); line(x,y-3*r,x,y+3*r,'#fff0bc9e'); }
+  }
+  const moonX=w*.205, moonY=h*.288, moonR=Math.min(w,h)*.046;
+  light(moonX,moonY,moonR*4,'#ffdda963');
+  ellipse(moonX,moonY,moonR,moonR,'#ffedbd');
+  for(let i=0;i<42;i++) {
+    const x=random()*w, y=(.25+random()*.24)*h, l=(.02+random()*.14)*w;
+    poly([[x-l,y],[x-l*.22,y-2],[x,y-3],[x+l,y-1],[x+l*.2,y+1]],'#d8e4cb24');
+  }
+  for(let layer=0;layer<3;layer++) {
+    const points=[[0,ground]];
+    for(let x=0;x<=w+10;x+=10) {
+      const y=h*(.348+layer*.065+.116*Math.sin(Math.PI*x/w)+.029*Math.sin(11*x/w+layer*5)+random()*.025);
+      points.push([x,y]);
+      if(layer>0 && random()<.5) points.push([x+3,y-random()*h*.05],[x+7,y+3]);
+    }
+    poly([...points,[w,ground]],['#3b7180','#275665','#18434f'][layer]);
+  }
+  const lights=[];
+  function house(x,y,s,tower=false) {
+    const q=s*(tower ? 2.3 : .84+random()*.55);
+    fill('#1a3a46',x,y-q,s,q);
+    fill('#26515a',x,y-q,s*.64,q);
+    if(!tower) fill('#183541',x+s*.69,y-q-s*.53,s*.13,s*.42);
+    const apex=y-q-s*(tower?1.16:.52);
+    poly([[x-s*.13,y-q],[x+s*.46,apex],[x+s*1.13,y-q]],'#112f3b');
+    line(x-s*.13,y-q,x+s*.46,apex,'#94ac9677',1.5);
+    line(x+s*.46,apex,x+s*1.13,y-q,'#b9714b7a',1.3);
+    if(tower) {
+      line(x+s*.46,apex,x+s*.46,apex-s*.56,'#233947',1.4);
+      poly([[x+s*.46,apex-s*.56],[x+s*1.05,apex-s*.37],[x+s*.46,apex-s*.25]],'#ce734c');
+      fill('#0f2d39',x-s*.08,y-q*.7,s*1.16,s*.084);
+    }
+    for(let j=0;j<2;j++) for(let r=0;r<2;r++) {
+      const u=x+s*(.135+.37*j), v=y-q+s*.16+r*q*.43;
+      fill('#112e36',u-1,v-1,s*.165+2,s*.222+2);
+      if(random()<.24) continue;
+      fill('#ffa467',u,v,s*.16,s*.218);
+      fill('#ffe3a1',u,v+s*.075,s*.13,s*.14);
+      light(u+s*.07,v+s*.1,s*.5,'#ffab573f');
+      lights.push(u);
+    }
+  }
+  for(let i=0;i<24;i++) {
+    const side=i%2 ? 1 : 0;
+    house(side*w+(side?-1:1)*random()*w*.37,ground-.02*h,h*(.014+random()*.03));
+  }
+  for(const side of [0,1]) for(let i=0;i<6;i++)
+    house(side*w+(side?-1:1)*(i+side)*w*.041,ground,h*(.039+random()*.035),side===1&&i===2);
+  fade(ground,h-ground,[[0,'#427f82'],[.19,'#205365'],[.49,'#133847'],[1,'#081e2b']]);
+  for(let i=0;i<1100;i++) {
+    const x=random()*w,y=ground+random()**1.4*h*.3;
+    fill(i%2?'#8ac4ba2b':'#071b2c32',x,y,random()*(y-ground+36)*.21,.5+random()*1.5);
+  }
+  for(const x of lights) for(let j=0;j<14;j++) {
+    const d=random()**2;
+    fill(d>.5?'#ffae4f35':'#ffd27a75',x+(random()-.5)*(1+d*18),ground+3+d*h*.164,1+random()*6,.5+random());
+  }
+  // Timber quay and lamps on the edges of the frame.
+  for(const s of [-1,1]) {
+    const x=w/2+s*w*.43, y=h*.715, size=Math.min(w,h)*.022;
+    const post=x+s*size;
+    fill('#132b32',post-size*.35,y-size*6,size*.7,size*8);
+    line(post-size*.28,y-size*6,post-size*.28,y,'#ba8054',1.7);
+    const lx=post-s*size*1.74,ly=y-size*4.8;
+    line(post+s*size*.7,y-size*5.8,lx-s*size*.5,y-size*5.8,'#162d35',size*.35);
+    line(lx,y-size*5.8,lx,ly,'#1c2a32',1.5);
+    light(lx,ly,size*4.8,'#ffae517d');
+    ellipse(lx,ly,size*.56,size*.87,'#ffac54');
+    ellipse(lx,ly,size*.38,size*.72,'#ffde83');
+    fill('#402e2b',lx-size*.46,ly-size*.81,size*.92,size*.2);
+    fill('#392c2a',lx-size*.39,ly+size*.68,size*.78,size*.19);
+    line(lx,ly+size*.8,lx,ly+size*1.66,'#bf5433',2.2);
+  }
+  fade(h*.799,h*.201,[[0,'#1b3739'],[.6,'#152d31'],[1,'#10262c']]);
+  for(let i=0;i<9;i++) line(0,h*(.8+i*.025),w,h*(.8+i*.025),'#dfb2741f');
+  for(let i=-9;i<=9;i++) line(w/2+i*h*.064,h*.8,w/2+i*h*.156,h,'#092027ac',1.7);
+  const x=w*.5,y=h*.873,a=Math.min(h*.44,w*.455),b=a*.18;
+  ellipse(x,y+11,a*1.04,b*1.23,'#071b21ae');
+  ellipse(x,y+7,a,b,'#15292b','#967647',1.6);
+  ellipse(x,y,a,b,'#315453','#f7bf76',2);
+  ellipse(x,y,a*.956,b*.949,'#1e4548','#ab965f',1.2);
+  ellipse(x,y,a*.762,b*.748,'#24504e','#cfac735c',1);
+  for(let i=0;i<96;i++) {
+    const r=i*tau/96, k=i%6 ? .9 : .82;
+    line(x+Math.cos(r)*a*k,y+Math.sin(r)*b*k,x+Math.cos(r)*a*.939,y+Math.sin(r)*b*.931,'#e7c184a0',i%6?1:1.7);
+  }
+  ellipse(x,y+3,a*.56,b*.55,'#0c1d2580');
+  ellipse(x,y+1,a*.46,b*.39,'#06172066');
+  // Sparse flecks on the print.
+  for(let i=0;i<w*h/56;i++) fill(i%2?'#ffdda60b':'#11273816',random()*w,random()*h,1.3,1.3);
+}
+
+// Orthographic z-buffer, face lighting and per-vertex colour interpolation. A second
+// buffer stores the dominant joint under the cursor. No GPU or network is required.
+const preview=$('preview'), canvas=preview.getContext('2d'), back=$('harbor');
+let width=0,height=0,pixels,depth,owner,points2D=[],yaw=-12,pitch=6,zoom=1;
+let model,voice,recipe,at=0,selected=-1,dirty=true,playing=false,repeating=false,showRig=false;
+function resize() {
+  const box=preview.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const factor=Math.min(1.65,Math.max(1.2,window.devicePixelRatio),Math.sqrt(1300000/(box.width*box.height)));
+  width=preview.width=back.width=Math.round(box.width*factor);
+  height=preview.height=back.height=Math.round(box.height*factor);
+  const ctx=back.getContext('2d');
+  ctx.setTransform(width/box.width,0,0,height/box.height,0,0);
+  harbor(ctx,box.width,box.height);
+  pixels=canvas.createImageData(width,height);
+  depth=new Float32Array(width*height);
+  owner=new Int32Array(width*height);
+  dirty=true;
+}
+function drawModel() {
+  if(!pixels) return;
+  const world=pose(model,model.clips[recipe.animation],at,recipe.bones,recipe.body);
+  const center=point(trs(zero,euler(recipe.body)),...model.center);
+  const s=zoom*Math.min(height*.762/Math.max(model.size[1],model.size[2]*.7),
+    width*.818/Math.max(model.size[0],model.size[2]*.7));
+  const camera=trs([width/2,height*.493,0],idQ,[s,-s,s]);
+  const view=compose(compose(camera,trs(zero,euler([pitch,yaw,0]))),trs(center.map(x=>-x)));
+  const projected=world.map(m=>compose(view,m));
+  points2D=projected.map(m=>m.slice(12,15));
+  deform(model,projected);
+  const rgba=pixels.data;
+  rgba.fill(0); depth.fill(-Infinity); owner.fill(-1);
+  const tint=rgb(recipe.tint);
+  let tested=0;
+  for(const {i,idx,faces,points:p,colors,emit,skin,joints,weights} of model.batches) {
+    for(let tri=0;tri<faces*3;tri+=3) {
+      const a=(idx ? idx[tri] : tri)*3, b=(idx ? idx[tri+1] : tri+1)*3, c=(idx ? idx[tri+2] : tri+2)*3;
+      const x=p[a],y=p[a+1],z=p[a+2], u=p[b]-x,v=p[b+1]-y,w=p[b+2]-z, d=p[c]-x,e=p[c+1]-y,f=p[c+2]-z;
+      const det=u*e-v*d;
+      if(!finite(det) || Math.abs(det)<1e-7) continue;
+      const left=Math.max(0,Math.ceil(x+Math.min(0,u,d))),right=Math.min(width-1,Math.floor(x+Math.max(0,u,d)));
+      const top=Math.max(0,Math.ceil(y+Math.min(0,v,e))),bottom=Math.min(height-1,Math.floor(y+Math.max(0,v,e)));
+      if(right<left || bottom<top) continue;
+      tested+=(right-left+1)*(bottom-top+1);
+      check(tested<42000000,tr('Too many overlapping triangles. Zoom out or simplify the model.','三角形の重なりが多すぎます。縮小するか、モデルを軽くしてください。'));
+      const k=(det>0?-1:1)/Math.hypot(w*e-v*f,w*d-u*f,det);
+      const nx=(w*e-v*f)*k,ny=(w*d-u*f)*k,nz=-det*k;
+      const light=Math.max(0,-.48*nx+.65*ny+.59*nz), rim=(1-nz)**3;
+      const red=tint[0]*(.54+.67*light+.38*rim), green=tint[1]*(.59+.54*light+.24*rim),blue=tint[2]*(.73+.32*light+.16*rim);
+      const flat=colors[a]===colors[b] && colors[a]===colors[c] && colors[a+1]===colors[b+1] && colors[a+1]===colors[c+1] && colors[a+2]===colors[b+2] && colors[a+2]===colors[c+2];
+      const r=255*Math.sqrt(colors[a]*red+emit[0]),g=255*Math.sqrt(colors[a+1]*green+emit[1]),l=255*Math.sqrt(colors[a+2]*blue+emit[2]);
+      let hit=i;
+      if(skin) {
+        let best=a/3*4;
+        for(let j=best+1;j<a/3*4+4;j++) if(weights[j]>weights[best]) best=j;
+        hit=skin[joints[best]].id;
+      }
+      for(let yy=top;yy<=bottom;yy++) for(let xx=left;xx<=right;xx++) {
+        const t=((xx-x)*e-(yy-y)*d)/det, q=((yy-y)*u-(xx-x)*v)/det;
+        if(t< -1e-7 || q< -1e-7 || t+q>1.0000001) continue;
+        const id=yy*width+xx, pz=z+t*w+q*f;
+        if(pz<depth[id]) continue;
+        depth[id]=pz; owner[id]=hit;
+        const start=id*4;
+        if(flat) { rgba[start]=r; rgba[start+1]=g; rgba[start+2]=l; }
+        else for(let ch=0;ch<3;ch++) {
+          const color=colors[a+ch]*(1-t-q)+colors[b+ch]*t+colors[c+ch]*q;
+          rgba[start+ch]=255*Math.sqrt(Math.max(0,color)*(ch===0 ? red : ch===1 ? green : blue)+emit[ch]);
+        }
+        rgba[start+3]=255;
+      }
+    }
+  }
+  canvas.putImageData(pixels,0,0);
+  if(showRig) {
+    const scale=width/preview.clientWidth;
+    canvas.lineCap='round';
+    for(const n of model.nodes) {
+      if(n.parent<0) continue;
+      const p=points2D[n.i], q=points2D[n.parent];
+      canvas.beginPath();canvas.moveTo(p[0],p[1]);canvas.lineTo(q[0],q[1]);
+      canvas.lineWidth=4*scale;canvas.strokeStyle='#12343fc4';canvas.stroke();
+      canvas.lineWidth=1.8*scale;canvas.strokeStyle=n.i===selected ? '#ff9f54' : '#b6ffff';canvas.stroke();
+    }
+    for(const n of model.nodes) {
+      const [x,y]=points2D[n.i];
+      canvas.beginPath();canvas.arc(x,y,(selected===n.i?7:4.4)*scale,0,tau);
+      canvas.fillStyle=selected===n.i?'#ff9954':'#fff4c7';
+      canvas.fill();canvas.lineWidth=1.6*scale;canvas.strokeStyle='#143746';canvas.stroke();
+    }
+  }
+}
+
+const strings={
+  title:['Character Studio','人物工房'],help:['Using Character Studio','人物工房の使い方'],open:['Open files','ファイルを開く'],save:['Save recipe','設定を保存'],
+  orbit:['Drag to orbit. Select a joint with a click. Arrow keys turn the view.','ドラッグか矢印キーで視点を回転。クリックで関節を選択。'],
+  rig:['Show joints','関節を表示'],out:['Zoom out','縮小'],in:['Zoom in','拡大'],home:['Reset view','視点を戻す'],
+  guide:['Drag to orbit  ·  Click a part to pose','ドラッグで視点を回転　部位をクリックして調整'],
+  play:['Play take','通して再生'],pause:['Pause','一時停止'],rewind:['Go to start','先頭へ'],seek:['Time in seconds','再生位置（秒）'],loop:['Repeat take','繰り返す'],
+  casting:['Cast a resident','住民と合図'],sample:['Load Ivo','イヴォを呼ぶ'],resident:['Resident ID','住民 ID'],cue:['Rule ID','ルール ID'],
+  model:['Model & motion','モデルと動き'],importModel:['Open GLB','GLB を開く'],exportModel:['Download model','モデルを保存'],
+  clip:['Motion','動き'],tint:['Tint','色合い'],custom:['Custom tint','色を選ぶ'],pose:['Pose','姿勢'],clear:['Reset pose','姿勢を戻す'],
+  bone:['Body or joint','全身または関節'],body:['Whole body','全身'],rest:['Rest pose','基本姿勢'],node:['Node','ノード'],
+  voice:['Voice','声'],importVoice:['Open WAV','WAV を開く'],exportVoice:['Download voice','声を保存'],listen:['Play voice alone','声だけ試聴'],
+  align:['Start here','ここから発声'],resetJoint:['Reset joint','この関節を戻す'],
+  stop:['Stop voice','試聴を止める'],remove:['Remove voice','声を外す'],start:['Start','開始'],gain:['Gain','音量'],noVoice:['No voice assigned','声なし'],
+  close:['Close','閉じる'],drop:['Drop a GLB, WAV or recipe JSON here','GLB・WAV・人物設定の JSON をここにドロップ'],
+  tip1:['Press Play or Space to hear Ivo answer the bell. Drag the waveform to find a moment. Click the paw, then change Z to give the wave a different angle. Reset pose clears every adjustment.','再生ボタンかスペースキーで、イヴォが鐘に応えます。波形をドラッグして止め、手をクリックして Z を動かしてみてください。「姿勢を戻す」で全身と各関節の調整が消えます。'],
+  tip2:['Set Resident ID and Rule ID to the matching IDs in your project. The recipe describes one successful action. Start here aligns the voice with the playhead. Start gives the delay in seconds.','作品にある住民 ID とルール ID を指定します。設定は行動が成功したときの一回分です。「ここから発声」で声の出だしを再生位置に合わせられます。開始欄には行動が始まってからの秒数が入ります。'],
+  tip3:['Open or drop a self-contained GLB 2.0 with triangles, vertex colours and up to four weights. Use LINEAR or STEP rotation and translation. Bake textures into vertex colours. The preview is opaque. For sound, choose 8–96 kHz integer PCM WAV. Files stay in your browser.','三角形、頂点色、最大 4 ウェイトの GLB 2.0 を開くかドロップします。移動と回転は LINEAR と STEP に対応します。テクスチャは頂点色に焼き込んでください。プレビューでは透明度を反映しません。音源は 8〜96 kHz の整数 PCM WAV を使えます。ファイルは送信されません。'],
+  tip4:['Save recipe downloads JSON. Keep the exact GLB and WAV beside it. Their download arrows also save the built-in samples. To reopen, select the JSON and its assets together in Open files. Reloading the page discards unsaved work.','「設定を保存」で JSON が手に入ります。対応する GLB と WAV も一緒に保管してください。見本の素材もそれぞれの矢印で保存できます。再開時は「ファイルを開く」で JSON と素材をまとめて選びます。ページを再読み込みすると、未保存の編集が消えます。']
+};
+const icons={
+  folder:'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2H7l-3 9H3V6Zm1 14h15l3-9',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-12-3a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01',
+  rig:'M6 16l4-8m4 0 4 8M14 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+  minus:'M5 12h14',plus:'M5 12h14M12 5v14',close:'M6 6l12 12M6 18 18 6',
+  home:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m11-3a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  play:'M7 4l12 8-12 8Z',pause:'M6 5h4v14H6ZM14 5h4v14h-4Z',stop:'M5 5h14v14H5Z',
+  rewind:'M5 5v14M19 5 8 12l11 7Z',loop:'M4 11V9a3 3 0 0 1 3-3h13m-3-3 3 3-3 3M20 13v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3',
+  id:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1Z',
+  mesh:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',
+  audio:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'
+};
+const label=k=>strings[k][ja?1:0];
+function tip(el,key) {
+  el.dataset.tip=key;
+  el.setAttribute('aria-label',label(key));
+  el.title=label(key);
+}
+function icon(el,name) {
+  el.querySelector('svg')?.remove();
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','i'); svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',icons[name]);svg.append(path);el.prepend(svg);
+}
+for(const el of document.querySelectorAll('[data-i]')) icon(el,el.dataset.i);
+const pressed=(el,value)=>el.setAttribute('aria-pressed',String(value));
+let noticeTimer;
+function notify(text,error=false) {
+  clearTimeout(noticeTimer);
+  const box=$('notice');
+  box.textContent=text; box.classList.toggle('error',error); box.hidden=false;
+  noticeTimer=setTimeout(()=>box.hidden=true,error?7000:3500);
+}
+function report(e) {
+  notify(e instanceof TypeError || e instanceof RangeError ? tr('Invalid file or unsupported feature.','形式を確認してください。この機能に未対応の可能性があります。') : e.message,true);
+}
+
+let context=null, source=null, gainNode=null,solo=false,anchor=0;
+function duration() {
+  const clip=model.clips[recipe.animation],v=recipe.voice;
+  return Math.max(clip?.duration ?? 0,v ? v.start+voice.duration : 0) || 1;
+}
+function playButton() {
+  icon($('play'),playing?'pause':'play'); tip($('play'),playing?'pause':'play');
+}
+function stopSound() {
+  if(source) { source.onended=null; source.stop(); source.disconnect(); source=null; }
+  gainNode?.disconnect();gainNode=null;
+  if(solo) {
+    solo=false;
+    icon($('listen'),'play'); tip($('listen'),'listen');
+  }
+}
+function sound(time,alone=false) {
+  stopSound();
+  if(!recipe.voice) return;
+  const delta=alone ? 0 : time-recipe.voice.start;
+  if(delta>=voice.duration) return;
+  try {
+    context ??= new AudioContext();
+    if(context.state==='suspended') context.resume().catch(report);
+    if(!voice.buffer) {
+      voice.buffer=context.createBuffer(voice.pcm.length,voice.pcm[0].length,voice.rate);
+      voice.pcm.forEach((channel,k)=>voice.buffer.copyToChannel(channel,k));
+    }
+    gainNode=context.createGain(); gainNode.gain.value=recipe.voice.gain;
+    source=context.createBufferSource();source.buffer=voice.buffer;
+    source.connect(gainNode).connect(context.destination);
+    if(alone) {
+      solo=true;icon($('listen'),'stop');tip($('listen'),'stop');
+      source.onended=()=>stopSound();
+    }
+    source.start(context.currentTime+Math.max(0,-delta),Math.max(0,delta));
+  } catch {
+    stopSound();
+    notify(tr('Audio playback is unavailable in this browser.','このブラウザーでは音声を再生できません。'),true);
+  }
+}
+function pause() {
+  stopSound();
+  if(playing) {
+    at=clamp((performance.now()-anchor)/1000,0,duration());
+    playing=false; playButton();dirty=true;
+  }
+}
+function play() {
+  if(playing) { pause(); return; }
+  if(welcome || at>=duration()-.0001) at=0;
+  welcome=false;
+  anchor=performance.now()-1000*at; playing=true;
+  sound(at);playButton(); dirty=true;
+}
+function jump(seconds) {
+  pause();
+  welcome=false;at=clamp(seconds,0,duration());dirty=true;
+}
+function wave() {
+  const el=$('wave'), w=el.clientWidth, h=el.clientHeight;
+  if(!(w && h)) return;
+  const ratio=Math.min(devicePixelRatio,2);
+  if(el.width!==Math.round(w*ratio) || el.height!==Math.round(h*ratio)) {
+    el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);
+  }
+  const ctx=el.getContext('2d'), length=duration(), x=at/length*w, clip=model.clips[recipe.animation];
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+  const bar=(color,u,v,a,b)=>{ctx.fillStyle=color;ctx.fillRect(u,v,a,b);};
+  const ticks=Math.max(2,Math.floor(w/25));
+  for(let i=0;i<ticks;i++) bar('#d5e6cc46',i*w/ticks,1,1,i%4?3:6);
+  bar('#62968787',0,h*.86,w,2);
+  if(clip) bar('#6ca69f',0,h*.86,clip.duration/length*w,2);
+  bar('#ffcc80',0,h*.86,x,2);
+  if(recipe.voice) {
+    const {start,gain}=recipe.voice, left=start/length*w, span=voice.duration/length*w;
+    bar('#8dcfb918',left,7,span,h*.73);
+    const peaks=voice.peaks, bars=Math.ceil(span/3);
+    for(let j=0;j<bars;j++) {
+      let peak=0;
+      for(let k=Math.floor(j*peaks.length/bars);k<Math.ceil((j+1)*peaks.length/bars);k++) peak=Math.max(peak,peaks[k]);
+      const a=clamp(peak*gain,0,1)**.62*h*.35+1, px=left+j*span/bars;
+      bar(px<x ? '#ffcf8e':'#89c2b5',px,h*.5-a,2,a*2);
+    }
+    bar('#a6d3bc',left,8,1,h*.63);
+  }
+  bar('#fff5d5',clamp(x-1,0,w-2),0,2,h);
+  bar('#fff5d5',clamp(x-3,0,w-6),0,6,5);
+  $('seek').max=length; $('seek').value=at;
+  $('time').textContent=at.toFixed(2)+' s'; $('end').textContent=length.toFixed(2)+' s';
+}
+let lastFrame=0;
+function animate(now) {
+  if(playing && now-lastFrame>=1000/30-2) {
+    const end=duration();
+    at=(now-anchor)/1000;
+    if(at>=end) {
+      if(repeating) {
+        at=at%end;anchor=now-at*1000;sound(at);
+      } else {pause();at=end;}
+    }
+    at=Math.max(0,at);dirty=true;lastFrame=now;
+  }
+  if(dirty) {
+    try { drawModel();wave(); }
+    catch(e) { pause();report(e); }
+    dirty=false;
+  }
+  requestAnimationFrame(animate);
+}
+$('play').onclick=play;
+$('rewind').onclick=()=>jump(0);
+$('loop').onclick=()=>pressed($('loop'),repeating=!repeating);
+$('listen').onclick=()=>{
+  if(solo) stopSound();
+  else { pause();sound(0,true); }
+};
+$('seek').oninput=e=>jump(e.target.valueAsNumber);
+$('seek').onpointerdown=()=>pause();
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space' && !e.repeat && !$('tips').open && !e.target.closest('button,select,input')) {
+    e.preventDefault();play();
+  }
+});
+
+const preset={version:1,resident:'ivo',cue:'answer-bell',model:'ivo.glb',animation:0,tint:'#FFFFFF',
+  body:[0,0,0],bones:[],voice:{file:'ivo.wav',start:.55,gain:.8}};
+let welcome=true, saved='', serial=0;
+const original=()=>JSON.parse(JSON.stringify(preset));
+function syncSlate() {
+  $('actor').textContent=recipe.resident==='ivo' ? tr('Ivo','イヴォ') : recipe.resident || '—';
+  $('call').textContent=recipe.cue;
+  $('resident').value=recipe.resident;$('cue').value=recipe.cue;
+}
+function controls() {
+  syncSlate();
+  $('modelName').textContent=$('modelName').title=model.file;
+  const clip=$('clip'),bone=$('bone');
+  clip.replaceChildren(new Option(label('rest'),'-1'));
+  for(const c of model.clips) clip.add(new Option((c.name || label('clip')+' '+c.i)+' · '+c.duration.toFixed(2)+' s',c.i));
+  clip.value=recipe.animation ?? -1;
+  bone.replaceChildren(new Option(label('body'),-1));
+  const used=new Set(recipe.bones.map(b=>b.node));
+  for(const n of model.nodes) {
+    if(n.skin!==undefined && n.children.length===0) continue;
+    bone.add(new Option((used.has(n.i)?'• ':'')+(n.name||label('node'))+'  ·  '+n.i,n.i));
+  }
+  if(!Array.from(bone.options).some(o=>+o.value===selected)) selected=-1;
+  bone.value=selected;
+  $('voiceName').textContent=voice ? voice.file+' · '+voice.duration.toFixed(2)+' s' : label('noVoice');
+  $('voiceName').title=voice?.file ?? '';
+  $('voiceOptions').hidden=!voice;
+  for(const id of ['listen','exportVoice','remove','align']) $(id).hidden=!voice;
+  syncTint();syncAngles();syncVoice();dirty=true;
+}
+function language() {
+  document.documentElement.lang=ja?'ja':'en';
+  document.title=label('title')+' · Itonami';
+  $('lang').textContent=ja?'English':'日本語';
+  for(const el of document.querySelectorAll('[data-t]')) el.textContent=label(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-tip]')) tip(el,el.dataset.tip);
+  for(const input of document.querySelectorAll('[data-axis]')) {
+    const k=input.dataset.axis;
+    input.setAttribute('aria-label',strings[k] ? label(k) : k+tr(' rotation',' 軸の回転'));
+  }
+  controls();
+}
+$('lang').onclick=()=>{ja=!ja;language();};
+$('help').onclick=()=>{$('tips').showModal();};
+$('close').onclick=()=>$('tips').close();
+for(const key of ['resident','cue']) $(key).oninput=e=>{
+  recipe[key]=e.target.value;
+  syncSlate();
+};
+function slider(container,id,min,max,step,unit,set) {
+  const wrap=document.createElement('label'), name=document.createElement('span');
+  wrap.className='slider';
+  if(strings[id]) name.dataset.t=id; else name.textContent=id;
+  const range=document.createElement('input'),number=document.createElement('input');
+  range.type='range';number.type='number';range.id=id;number.id=id+'Value';
+  for(const input of [range,number]) {
+    input.min=min;input.max=max;input.step=step;input.dataset.axis=id;input.autocomplete='off';
+  }
+  number.step='any';
+  const box=document.createElement('span'),suffix=document.createElement('span');
+  box.className='box'; suffix.className='unit'; suffix.textContent=unit;
+  box.append(number,suffix);wrap.append(name,range,box);$(container).append(wrap);
+  range.oninput=()=>{ number.value=range.value;set(range.valueAsNumber); };
+  number.oninput=()=>{
+    const value=number.valueAsNumber;
+    if(finite(value) && value>=min && value<=max) {
+      if(value>Number(range.max)) range.max=value;
+      range.value=value;set(value);
+    }
+  };
+  number.onchange=()=>{
+    if(!number.validity.valid || !number.value) {
+      const v=clamp(number.valueAsNumber||0,min,max);
+      number.value=v;range.value=v;set(v);
+    }
+  };
+  return (v,limit=max)=>{ range.max=limit;range.value=v;number.value=v; };
+}
+function rotation() {
+  return selected<0 ? recipe.body : recipe.bones.find(b=>b.node===selected)?.rotate ?? zero;
+}
+const angles=['X','Y','Z'].map((axis,i)=>slider('rotation',axis,-180,180,1,'°',value=>{
+  const v=rotation().slice();v[i]=value;
+  if(selected<0) recipe.body=v;
+  else {
+    recipe.bones=recipe.bones.filter(b=>b.node!==selected);
+    if(v.some(x=>x!==0)) recipe.bones.push({node:selected,rotate:v});
+    recipe.bones.sort((a,b)=>a.node-b.node);
+    const opt=$('bone').selectedOptions[0];
+    opt.text=(v.some(x=>x!==0)?'• ':'')+opt.text.replace(/^• /,'');
+  }
+  dirty=true;
+}));
+function syncAngles() {
+  const v=rotation();
+  $('resetJoint').hidden=selected<0;
+  angles.forEach((fn,i)=>fn(v[i]));
+}
+const setStart=slider('voiceOptions','start',0,3600,.01,'s',value=>{
+  recipe.voice.start=value;at=Math.min(at,duration());
+  if(playing) sound(at);
+  dirty=true;
+});
+const setGain=slider('voiceOptions','gain',0,2,.01,'×',value=>{
+  recipe.voice.gain=value;
+  if(gainNode) gainNode.gain.value=value;
+  dirty=true;
+});
+function syncVoice() {
+  if(recipe.voice) {
+    setStart(recipe.voice.start,Math.min(3600,Math.max(1,model.clips[recipe.animation]?.duration ?? 0,recipe.voice.start)));
+    setGain(recipe.voice.gain);
+  }
+}
+$('clip').onchange=e=>{
+  jump(0);
+  recipe.animation=e.target.value==='-1' ? null : Number(e.target.value);
+  syncVoice();
+};
+$('bone').onchange=e=>{selected=Number(e.target.value);syncAngles();dirty=true;};
+$('resetJoint').onclick=()=>{recipe.bones=recipe.bones.filter(b=>b.node!==selected);controls();};
+$('reset').onclick=()=>{recipe.body=[0,0,0];recipe.bones=[];controls();};
+$('align').onclick=()=>{
+  pause();
+  if(at>3600) { notify(tr('Start must fall within the first hour.','開始時刻は最初の 1 時間以内です。'),true);return; }
+  recipe.voice.start=Math.round(at*1000)/1000;
+  syncVoice();dirty=true;
+};
+for(const hex of ['#FFFFFF','#FFB390','#F7DB79','#8AE6BC','#9AC8FE','#D3A0E4']) {
+  const button=document.createElement('button');
+  button.className='swatch';button.style.setProperty('--swatch',hex);button.title=hex;
+  button.setAttribute('aria-label',hex);
+  button.onclick=()=>{recipe.tint=hex;syncTint();};
+  $('tints').append(button);
+}
+function syncTint() {
+  $('color').value=recipe.tint;
+  $('hex').textContent=recipe.tint.toUpperCase();
+  for(const b of $('tints').children) pressed(b,b.title===recipe.tint.toUpperCase());
+  dirty=true;
+}
+$('color').oninput=e=>{recipe.tint=e.target.value;syncTint();};
+$('remove').onclick=()=>{pause();voice=null;recipe.voice=null;at=Math.min(at,duration());controls();};
+function home() { yaw=-12;pitch=6;zoom=1;dirty=true; }
+function magnify(f) { zoom=clamp(zoom*f,.25,4);dirty=true; }
+$('rig').onclick=()=>{pressed($('rig'),showRig=!showRig);dirty=true;};
+$('home').onclick=home;
+$('out').onclick=()=>magnify(.85);
+$('in').onclick=()=>magnify(1/.85);
+let drag=null;
+preview.onpointerdown=e=>{
+  if(e.button!==0 || drag) return;
+  preview.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
+};
+preview.onpointermove=e=>{
+  if(drag?.id!==e.pointerId) return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved && Math.hypot(dx,dy)<4) return;
+  drag.moved=true;
+  yaw=(drag.yaw+dx*.45)%360;pitch=clamp(drag.pitch+dy*.36,-85,85);dirty=true;
+};
+preview.onpointerup=e=>{
+  if(drag?.id!==e.pointerId) return;
+  if(!drag.moved) {
+    const rect=preview.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*width/rect.width,y=(e.clientY-rect.top)*height/rect.height;
+    let joint=owner[Math.floor(y)*width+Math.floor(x)] ?? -1;
+    if(showRig) {
+      let best=14*width/rect.width;
+      points2D.forEach(([u,v],i)=>{
+        const d=Math.hypot(x-u,y-v);
+        if(d<best) {best=d;joint=i;}
+      });
+    }
+    $('bone').value=joint;
+    if($('bone').value==='') $('bone').value=-1;
+    selected=Number($('bone').value);syncAngles();dirty=true;
+  }
+  drag=null;
+};
+preview.onlostpointercapture=()=>{drag=null;};
+preview.onkeydown=e=>{
+  if(e.key==='ArrowLeft') yaw-=8;
+  else if(e.key==='ArrowRight') yaw+=8;
+  else if(e.key==='ArrowUp') pitch=clamp(pitch-8,-85,85);
+  else if(e.key==='ArrowDown') pitch=clamp(pitch+8,-85,85);
+  else return;
+  e.preventDefault();dirty=true;
+};
+
+function loadSample() {
+  pause();
+  model=readGLB(preset.model,makeIvo());
+  voice=readWav(preset.voice.file,makeCall());
+  recipe=original();selected=-1;at=.60;welcome=true;home();
+  saved=JSON.stringify(recipe);
+  language();
+}
+$('sample').onclick=()=>{
+  if(JSON.stringify(recipe)!==saved && !confirm(tr('Replace the current edits with Ivo?','編集を破棄してイヴォを読み込みますか？'))) return;
+  serial++;loadSample();
+};
+function download(name,bytes,type) {
+  const url=URL.createObjectURL(new Blob([bytes],{type}));
+  const link=document.createElement('a');
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('exportModel').onclick=()=>download(model.file,model.bytes,'model/gltf-binary');
+$('exportVoice').onclick=()=>download(voice.file,voice.bytes,'audio/wav');
+$('save').onclick=()=>{
+  try {
+    validateRecipe(recipe);
+    const filename=(recipe.resident+'-'+recipe.cue).replace(/\//g,'_')+'.json';
+    download(filename,JSON.stringify(recipe,null,2)+'\n','application/json');
+    saved=JSON.stringify(recipe);
+    notify(tr('Keep the JSON with its GLB and any WAV.','JSON と、対応する GLB や WAV を一緒に保管してください。'));
+  } catch(e) {report(e);}
+};
+// Read and validate an entire selection before replacing the previous take.
+async function openFiles(items) {
+  if(!items.length) return;
+  const token=++serial, files={};
+  try {
+    for(const file of items) {
+      const ext=file.name.slice(file.name.lastIndexOf('.')+1).toLowerCase();
+      check(['glb','wav','json'].includes(ext) && !files[ext],
+        tr('Choose up to one GLB, one WAV and one character JSON together.','GLB・WAV・人物設定の JSON を各 1 個までまとめて選べます。'));
+      check(ext==='json' || validFile(file.name,ext),tr('Use a filename that works on Windows, up to 128 characters.','Windows で使える 128 文字以内のファイル名を付けてください。'));
+      check(file.size<=(ext==='json'?1:32)*1048576,tr('Limit each asset to 32 MiB and JSON to 1 MiB.','素材は各 32 MiB、JSON は 1 MiB までです。'));
+      files[ext]=file;
+    }
+    const selection=await Promise.all(['glb','wav','json'].map(key=>files[key]?.arrayBuffer()));
+    if(token!==serial) return;
+    const [glb,wav,json]=selection;
+    let nextModel=glb ? readGLB(files.glb.name,glb) : model;
+    let nextVoice=wav ? readWav(files.wav.name,wav) : voice;
+    const next=json ? validateRecipe(parseJSON(json)) : JSON.parse(JSON.stringify(recipe));
+    if(json) {
+      if(!glb && nextModel.file!==next.model && next.model===preset.model) nextModel=readGLB(preset.model,makeIvo());
+      if(!wav && next.voice?.file===preset.voice.file && nextVoice?.file!==next.voice.file) nextVoice=readWav(preset.voice.file,makeCall());
+      const missing=tr('Choose the JSON together with ','JSON と一緒に次のファイルを選んでください　');
+      check(nextModel.file===next.model,missing+next.model);
+      if(next.voice) check(nextVoice?.file===next.voice.file,missing+next.voice.file);
+      else {
+        check(!wav,tr('This recipe has no voice. Open the WAV afterwards.','この設定には声がありません。先に JSON を開き、後から WAV を追加してください。'));
+        nextVoice=null;
+      }
+      check((next.animation===null || nextModel.clips[next.animation]) && next.bones.every(b=>b.node<nextModel.nodes.length),
+        tr('The animation or joint indices do not match the chosen GLB.','動きまたは関節の番号が GLB と合いません。'));
+    } else {
+      if(glb) {
+        next.model=nextModel.file;next.animation=nextModel.clips.length?0:null;
+        next.bones=[];next.body=[0,0,0];next.tint='#FFFFFF';
+      }
+      if(wav) next.voice={file:nextVoice.file,start:0,gain:1};
+    }
+    if((json || glb) && JSON.stringify(recipe)!==saved &&
+       !confirm(tr('Replace the current pose and motion? Save your edits first if needed.','姿勢と動きを置き換えますか？　必要なら先に設定を保存してください。'))) return;
+    pause(); welcome=false;
+    recipe=next;model=nextModel;voice=nextVoice;
+    if(json) saved=JSON.stringify(recipe);
+    if(glb || json) {selected=-1;home();}
+    at=0;controls();
+    notify(tr('Loaded locally.','手元のファイルを読み込みました。'));
+  } catch(e) { if(token===serial) report(e); }
+}
+function choose(accept) {
+  const picker=$('files');
+  picker.value='';picker.accept=accept;picker.multiple=accept.includes(',');picker.click();
+}
+$('open').onclick=()=>choose('.glb,.wav,.json');
+$('importModel').onclick=()=>choose('.glb');
+$('importVoice').onclick=()=>choose('.wav');
+$('files').onchange=e=>openFiles([...e.target.files]);
+let hover=0;
+window.addEventListener('dragenter',e=>{
+  if(!e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault();hover++;$('drop').hidden=false;
+});
+window.addEventListener('dragleave',()=>{if(--hover<=0){hover=0;$('drop').hidden=true;}});
+window.addEventListener('dragover',e=>{e.preventDefault();});
+window.addEventListener('drop',e=>{
+  e.preventDefault();$('drop').hidden=true;hover=0;openFiles([...e.dataTransfer.files]);
+});
+loadSample();resize();
+new ResizeObserver(resize).observe($('viewer'));
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
