@@ -9,4 +9,4 @@ executable itonami-quay
   main-is: Quay.hs
   default-language: GHC2021
   ghc-options: -Wall -Wcompat
-  build-depends: base >=4.18 && <4.23, ametsuchi ==0.2.0.0, itonami ==0.1.0.0
+  build-depends: base >=4.18 && <4.23, ametsuchi ==0.2.0.0, itonami ^>=0.1.0.0

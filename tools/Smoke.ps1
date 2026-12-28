@@ -21,7 +21,7 @@ function Invoke-ItonamiJson {
 }
 Push-Location -LiteralPath $Root
 try {
-    Confirm-ItonamiResult ((& $exe --version) -eq 'itonami 0.1.0.0') 'version'
+    Confirm-ItonamiResult ((& $exe --version) -eq 'itonami 0.1.1.0') 'version'
     Confirm-ItonamiResult ((Invoke-ItonamiJson check $town).people -eq 5) 'resident count'
     Confirm-ItonamiResult ((Invoke-ItonamiJson roster $town --limit 1 --offset 1).items[0].id -eq 'ivo') 'page'
     Confirm-ItonamiResult ((Invoke-ItonamiJson inspect $town ivo).at -eq 'bakery') 'home'
