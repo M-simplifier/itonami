@@ -175,12 +175,16 @@ main = print (aboard &lt;$&gt; seats)</code></pre>
         <dt><span class="en">When does the reply begin?</span><span class="ja">いつ、どんな仕草で返事をする？</span></dt>
         <dd><span class="en">Sample a character pose with <a href="https://github.com/M-simplifier/itonami/blob/main/docs/motion.md"><code>Motion</code></a>, cue a recorded line with <a href="https://github.com/M-simplifier/itonami/blob/main/docs/voice.md"><code>Voice</code></a> and pass the timing to your renderer and audio engine.</span><span class="ja"><a href="https://github.com/M-simplifier/itonami/blob/main/docs/motion.md"><code>Motion</code></a> でその瞬間の姿勢を求め、<a href="https://github.com/M-simplifier/itonami/blob/main/docs/voice.md"><code>Voice</code></a> で録音した声を配置します。描画や再生にはゲーム側の仕組みを使えます。</span> <a class="text-link character" href="./character.html"><span class="en">Open Character Studio</span><span class="ja">人物工房を開く</span><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a></dd>
       </div>
+      <div>
+        <dt><span class="en">When does the potter let go?</span><span class="ja">陶工が器から手を離すのはいつ？</span></dt>
+        <dd><span class="en">The potter lowers the bowl until the apprentice can reach it. In the <a href="https://github.com/M-simplifier/itonami/blob/main/docs/handwork.md"><code>Handwork</code> example</a>, jump to 2.375 seconds to find both hands on the rim.</span><span class="ja">陶工は弟子の手が届く高さまで器を下げます。<a href="https://github.com/M-simplifier/itonami/blob/main/examples/Handwork.hs"><code>Handwork</code> の作例</a>で 2.375 秒の様子を調べると、二人の手が器の縁を支えています。</span></dd>
+      </div>
     </dl>
   </section>
 
   <section id="get" class="get">
     <div class="shell">
-      <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#shine"/></svg>Itonami · 0.1.0.0</p>
+      <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#shine"/></svg>Itonami · 0.1.1.0</p>
       <h2><span class="en">Try it in your own town.</span><span class="ja">自分の町で試してみる</span></h2>
       <div class="ways">
         <div>
@@ -189,7 +193,7 @@ main = print (aboard &lt;$&gt; seats)</code></pre>
           <p class="ja">ブラウザで「鐘の渡し」の決まりを変え、二つの展開を見比べて、町の設定を JSON に保存できます。</p>
         </div>
         <div>
-          <a href="https://github.com/M-simplifier/itonami/releases/latest/download/itonami-0.1.0.0-windows-x64.zip">Windows x64 · ZIP<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          <a href="https://github.com/M-simplifier/itonami/releases/download/v0.1.1.0/itonami-0.1.1.0-windows-x64.zip">Windows x64 · ZIP<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
           <p class="en">Extract the ZIP for the offline Studio, examples and command line. Run <code>.\itonami.exe --help</code> in PowerShell.</p>
           <p class="ja">ZIP を展開すると、オフライン版の Studio と作例、コマンドラインツールが使えます。PowerShell で <code>.\itonami.exe --help</code> をお試しください。</p>
         </div>

@@ -47,6 +47,7 @@
 JSON で扱うのは場所、住民、日課、記憶、関係、町で共有する値です。さらに Haskell では、その作品だけの行動や関係を型で定義し、必要な仕組みを選んで使えます。
 
 - [笛に気づいた宿屋の主人が、明かりをつける](examples/FirstLight.hs)
+- [陶工が器を下げ、弟子の手が届くのを待ってから離す](examples/Handwork.hs) · [手渡しの仕組み（英語）](docs/handwork.md)
 - [限られた手掛かりから、次の行動を選ぶ](examples/Lookout.hs)
 - [市場で売買する、約束を守る](examples/Market.hs)
 - [一緒に帰りたい人たちが、最終便に乗る](examples/LastBoat.hs)
