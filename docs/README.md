@@ -16,6 +16,7 @@
 - [Asset](asset.md) for importing GLB and glTF geometry, skeletons and animation.
 - [Motion](motion.md) for blending, retargeting and inverse kinematics. [Reach](reach.md) shows how a three-centimetre gap changes a plan.
 - [Handwork](handwork.md) for carrying, waiting and handing a prop to someone with a shorter reach.
+- [Ecology](ecology.md) for following a herd across births, changes in food supply and a parent's early return.
 - [Voice](voice.md) for WAV, takes, mouth timing and mixes.
 - [Performance](performance.md) for evaluating the resulting body and voice on a game event.
 
