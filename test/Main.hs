@@ -5,6 +5,7 @@ import System.Exit (exitFailure)
 import qualified AssetSpec
 import qualified CodecSpec
 import qualified DiscoverySpec
+import qualified EcologySpec
 import qualified HandworkSpec
 import qualified LifeSpec
 import qualified MindSpec
@@ -27,6 +28,7 @@ main = do
         , ("Journey",JourneySpec.tests), ("Society",SocietySpec.tests)
         , ("Motion",MotionSpec.tests), ("Voice",VoiceSpec.tests)
         , ("Handwork",HandworkSpec.tests)
+        , ("Ecology",EcologySpec.tests)
         , ("Asset",assets), ("Performance",performance) ]
   failures <- forM groups $ \(label,group) -> do
     let bad = [name | (name,ok) <- group, not ok]

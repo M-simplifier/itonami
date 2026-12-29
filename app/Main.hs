@@ -30,7 +30,7 @@ main = do
 
 help :: String
 help = unlines
-  [ "Itonami 0.1.1.0   |   NPC authoring and rehearsal"
+  [ "Itonami 0.1.2.0   |   NPC authoring and rehearsal"
   , "  itonami check PROJECT"
   , "  itonami run PROJECT TICKS"
   , "  itonami roster PROJECT [--offset N] [--limit N]"
@@ -93,7 +93,7 @@ focus _ _ _ _ = fail "Missing review bundle."
 
 cli :: [String] -> IO ()
 cli args = case args of
-  ["--version"] -> putStrLn "itonami 0.1.1.0"
+  ["--version"] -> putStrLn "itonami 0.1.2.0"
   ["--help"] -> putStr help
   [] -> putStr help
   ["check",f] -> open f >>= report . summary
