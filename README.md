@@ -51,6 +51,7 @@ The keeper answers at tick 7. Move the inn a fraction farther away and the whist
 | Import a body, direct a gesture and play a voice take on a successful action | [Asset](docs/asset.md) · [Motion](docs/motion.md) · [Voice](docs/voice.md) · [Performance](docs/performance.md) |
 | Pass a bowl between hands at different heights and seek to the moment both hold it | [Handwork](docs/handwork.md) · [Potter and apprentice](examples/Handwork.hs) |
 | Find out why one animal left the herd early and how the next generation fares | [Ecology](docs/ecology.md) · [Two pastures](examples/Ecology.hs) |
+| Follow the same mailbag across midnight as it changes boats | [Relay](docs/relay.md) · [Night mail](examples/Relay.hs) |
 | Let a character act on incomplete evidence | [Mind](docs/mind.md) · [Lookout](examples/Lookout.hs) |
 | Create ties, keep promises, share seats or trade goods | [Society](docs/society.md) · [Market](examples/Market.hs) |
 | Catch a departure or plan a transfer with a group | [Journey](docs/journey.md) · [Last boat](examples/LastBoat.hs) |

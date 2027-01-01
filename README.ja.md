@@ -49,6 +49,7 @@ JSON で扱うのは場所、住民、日課、記憶、関係、町で共有す
 - [笛に気づいた宿屋の主人が、明かりをつける](examples/FirstLight.hs)
 - [陶工が器を下げ、弟子の手が届くのを待ってから離す](examples/Handwork.hs) · [手渡しの仕組み（英語）](docs/handwork.md)
 - [親が一頭だけ群れを離れ、子のもとへ帰る。草を刈ったらどうなる？](examples/Ecology.hs) · [群れと世代交代の仕組み（英語）](docs/ecology.md)
+- [夜の郵便船で、日付が変わり船を乗り換えても同じ郵袋を追う](examples/Relay.hs) · [定期便の荷物を追う仕組み（英語）](docs/relay.md)
 - [限られた手掛かりから、次の行動を選ぶ](examples/Lookout.hs)
 - [市場で売買する、約束を守る](examples/Market.hs)
 - [一緒に帰りたい人たちが、最終便に乗る](examples/LastBoat.hs)
