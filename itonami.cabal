@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: itonami
-version: 0.1.2.0
+version: 0.1.3.0
 synopsis: Author residents and rehearse the lives they share
 description: Pure scheduling, evidence, planning, social interaction, motion and voice. Includes an offline studio and a command-line interpreter.
 category: Game
@@ -69,6 +69,7 @@ library
     Itonami.Motion
     Itonami.Handwork
     Itonami.Ecology
+    Itonami.Relay
     Itonami.Voice
     Itonami.Asset
     Itonami.Performance
@@ -109,6 +110,6 @@ test-suite itonami-tests
   type: exitcode-stdio-1.0
   hs-source-dirs: test
   main-is: Main.hs
-  other-modules: LifeSpec, MindSpec, JourneySpec, MotionSpec, HandworkSpec, EcologySpec, VoiceSpec,
+  other-modules: LifeSpec, MindSpec, JourneySpec, MotionSpec, HandworkSpec, EcologySpec, RelaySpec, VoiceSpec,
                  AssetSpec, PerformanceSpec, SocietySpec, CodecSpec, ProjectSpec, DiscoverySpec
   build-depends: itonami

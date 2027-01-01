@@ -13,6 +13,7 @@ import qualified JourneySpec
 import qualified MotionSpec
 import qualified PerformanceSpec
 import qualified ProjectSpec
+import qualified RelaySpec
 import qualified SocietySpec
 import qualified VoiceSpec
 
@@ -29,6 +30,7 @@ main = do
         , ("Motion",MotionSpec.tests), ("Voice",VoiceSpec.tests)
         , ("Handwork",HandworkSpec.tests)
         , ("Ecology",EcologySpec.tests)
+        , ("Relay",RelaySpec.tests)
         , ("Asset",assets), ("Performance",performance) ]
   failures <- forM groups $ \(label,group) -> do
     let bad = [name | (name,ok) <- group, not ok]
